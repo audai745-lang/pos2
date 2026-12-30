@@ -95,15 +95,49 @@
       color: var(--muted);
     }
 
-    .tabs {
+    .header-controls {
       display: flex;
-      gap: 6px;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
       width: 100%;
     }
 
     @media (min-width: 760px) {
-      .tabs { width: auto; }
+      .header-controls { width: auto; }
+    }
+
+    .currency-picker {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--soft);
+      border: 1.5px solid #c6ddd0;
+      border-radius: 9px;
+      padding: 3px 8px;
+    }
+
+    .flag-badge {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .currency-picker select {
+      border: none;
+      background: transparent;
+      padding: 3px 2px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--brand-dark);
+      width: auto;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
     }
 
     .tab-btn {
@@ -126,11 +160,7 @@
       border-color: var(--brand);
     }
 
-    .view {
-      display: none;
-      padding: 12px 0 36px;
-    }
-
+    .view { display: none; padding: 12px 0 36px; }
     .view.active { display: block; }
 
     /* POS Layout */
@@ -170,9 +200,7 @@
       outline: none;
     }
 
-    .input:focus, select:focus, textarea:focus {
-      border-color: var(--brand);
-    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--brand); }
 
     .cats {
       display: flex;
@@ -210,10 +238,7 @@
     }
 
     @media (min-width: 900px) {
-      .grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-      }
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     }
 
     .card {
@@ -290,18 +315,10 @@
     }
 
     @media (min-width: 640px) {
-      .card-foot {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-      }
+      .card-foot { flex-direction: row; align-items: center; justify-content: space-between; }
     }
 
-    .price {
-      font-weight: 800;
-      color: var(--brand-dark);
-      font-size: 0.76rem;
-    }
+    .price { font-weight: 800; color: var(--brand-dark); font-size: 0.75rem; }
 
     .btn {
       border: none;
@@ -324,12 +341,7 @@
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
     .btn-sm { padding: 4px 6px; font-size: 0.68rem; }
 
-    /* Cart Panel */
-    .cart-items {
-      max-height: 260px;
-      overflow-y: auto;
-      margin: 8px 0;
-    }
+    .cart-items { max-height: 250px; overflow-y: auto; margin: 8px 0; }
 
     .cart-row {
       display: flex;
@@ -341,13 +353,7 @@
       font-size: 0.82rem;
     }
 
-    .qty-box {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-
+    .qty-box { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .qty-btn {
       width: 24px;
       height: 24px;
@@ -369,12 +375,7 @@
       font-size: 0.83rem;
     }
 
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
+    .summary-line { display: flex; justify-content: space-between; align-items: center; }
     .summary-total {
       font-size: 1rem;
       font-weight: 800;
@@ -383,27 +384,11 @@
       padding-top: 5px;
     }
 
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
     .field { margin-bottom: 8px; min-width: 0; }
-    .field label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
+    .field label { display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 3px; }
 
-    .mode-pills {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      margin-bottom: 8px;
-    }
-
+    .mode-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 8px; }
     .mode-pill {
       border: 1.5px solid var(--border);
       background: #fff;
@@ -416,72 +401,31 @@
       cursor: pointer;
       text-align: center;
     }
+    .mode-pill.active { background: var(--soft); border-color: var(--brand); color: var(--brand-dark); }
 
-    .mode-pill.active {
-      background: var(--soft);
-      border-color: var(--brand);
-      color: var(--brand-dark);
+    .delivery-lock-note {
+      background: #fff9ee;
+      border: 1px solid #f0d7a5;
+      color: #8a520c;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: none;
     }
+    .delivery-lock-note.show { display: block; }
 
     /* Vendor Grid */
-    .vendor-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
-    }
+    .vendor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    @media (min-width: 900px) { .vendor-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
-    @media (min-width: 900px) {
-      .vendor-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    }
-
-    /* 3 Columns Stats on mobile */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    @media (min-width: 900px) {
-      .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px;
-      box-shadow: var(--shadow);
-      min-width: 0;
-    }
-
-    .stat-card small {
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.68rem;
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .stat-card strong {
-      display: block;
-      font-size: 1rem;
-      color: var(--brand-dark);
-      margin-top: 2px;
-    }
-
-    /* Responsive Vendor Inventory Cards (3 cols on mobile, compact) */
     .vendor-cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
-
-    @media (min-width: 900px) {
-      .vendor-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    }
+    @media (min-width: 900px) { .vendor-cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } }
 
     .v-card {
       border: 1px solid var(--border);
@@ -504,37 +448,31 @@
       overflow: hidden;
     }
 
-    .v-packs {
-      color: var(--brand-dark);
-      font-weight: 700;
-      font-size: 0.66rem;
-      line-height: 1.3;
-    }
+    .v-packs { color: var(--brand-dark); font-weight: 700; font-size: 0.66rem; line-height: 1.3; }
 
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
     }
+    @media (min-width: 900px) { .stats-row { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.78rem;
-      min-width: 540px;
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      box-shadow: var(--shadow);
+      min-width: 0;
     }
+    .stat-card small { color: var(--muted); font-weight: 700; font-size: 0.68rem; display: block; }
+    .stat-card strong { display: block; font-size: 0.96rem; color: var(--brand-dark); margin-top: 2px; }
 
-    th, td {
-      padding: 7px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    th {
-      background: var(--soft);
-      color: var(--brand-dark);
-      font-weight: 800;
-    }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 540px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { background: var(--soft); color: var(--brand-dark); font-weight: 800; }
 
     .dropzone {
       border: 2px dashed #b9d1c2;
@@ -563,14 +501,9 @@
       max-width: 92vw;
       text-align: center;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     #printArea { display: none; }
-
     @media print {
       header, .view, .toast { display: none !important; }
       #printArea {
@@ -593,15 +526,30 @@
         <div class="brand-badge">🧾</div>
         <div>
           <h1>طلبك عندك · الكاشير (POS)</h1>
-          <p>متجاوب مع الخلوي بدون تمرير أفقي</p>
+          <p>عملة حسب الدولة + تسعير توصيل يحدده البائع</p>
         </div>
       </div>
 
-      <nav class="tabs" aria-label="التنقل الرئيسي">
-        <button class="tab-btn active" data-tab="pos">🛒 الكاشير</button>
-        <button class="tab-btn" data-tab="vendor">📦 صفحة البائع</button>
-        <button class="tab-btn" data-tab="sales">📊 المبيعات</button>
-      </nav>
+      <div class="header-controls">
+        <div class="currency-picker" title="اختر الدولة والعملة">
+          <span id="currencyFlag" class="flag-badge">🇯🇴</span>
+          <select id="currencySelect" aria-label="اختيار العملة حسب الدولة">
+            <option value="JOD" selected>🇯🇴 الأردن (د.أ)</option>
+            <option value="SAR">🇸🇦 السعودية (ر.س)</option>
+            <option value="AED">🇦🇪 الإمارات (د.إ)</option>
+            <option value="QAR">🇶🇦 قطر (ر.ق)</option>
+            <option value="KWD">🇰🇼 الكويت (د.ك)</option>
+            <option value="EGP">🇪🇬 مصر (ج.م)</option>
+            <option value="USD">🇺🇸 أمريكا ($)</option>
+          </select>
+        </div>
+
+        <nav class="tabs" aria-label="التنقل الرئيسي">
+          <button class="tab-btn active" data-tab="pos">🛒 الكاشير</button>
+          <button class="tab-btn" data-tab="vendor">📦 صفحة البائع</button>
+          <button class="tab-btn" data-tab="sales">📊 المبيعات</button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -627,18 +575,21 @@
 
           <div class="two-col">
             <div class="field">
-              <label for="discountInput">الخصم (د.أ)</label>
-              <input id="discountInput" class="input" type="number" min="0" step="0.05" value="0" />
-            </div>
-            <div class="field">
-              <label for="deliveryZone">التوصيل</label>
-              <select id="deliveryZone">
-                <option value="0" data-label="استلام من المحل">استلام (0.00)</option>
-                <option value="1.50" data-label="قصبة السلط">قصبة السلط (1.50)</option>
-                <option value="2.00" data-label="الضواحي">الضواحي (2.00)</option>
-                <option value="3.00" data-label="باقي المحافظات">المحافظات (3.00)</option>
+              <label for="pickupLocation">مكان الاستلام *</label>
+              <select id="pickupLocation">
+                <option value="">— اختر مكان الاستلام —</option>
+                <option value="pickup">استلام من المحل (0.00 د.أ)</option>
+                <option value="delivery">توصيل إلى عنوان العميل</option>
               </select>
             </div>
+            <div class="field">
+              <label for="discountInput">الخصم (د.أ أساس)</label>
+              <input id="discountInput" class="input" type="number" min="0" step="0.05" value="0" />
+            </div>
+          </div>
+
+          <div id="deliveryLockNote" class="delivery-lock-note">
+            🔒 تم فرض تسعيرة التوصيل المحددة من البائع (<span id="vendorDeliveryPriceLabel">0.00 د.أ</span>) بناءً على اختيارك للتوصيل.
           </div>
 
           <div class="two-col">
@@ -651,8 +602,8 @@
               </select>
             </div>
             <div class="field">
-              <label for="paidInput">المستلم (د.أ)</label>
-              <input id="paidInput" class="input" type="number" min="0" step="0.1" placeholder="الباقي" />
+              <label for="paidInput">المستلم (<span id="paidCurrencyLabel">د.أ</span>)</label>
+              <input id="paidInput" class="input" type="number" min="0" step="0.1" placeholder="لحساب الباقي" />
             </div>
           </div>
 
@@ -668,11 +619,11 @@
           </div>
 
           <div class="summary-box">
-            <div class="summary-line"><span>الأصناف (<span id="sumCount">0</span>)</span><strong id="sumSubtotal">0.00 د.أ</strong></div>
-            <div class="summary-line"><span>الخصم</span><strong id="sumDiscount">0.00 د.أ</strong></div>
-            <div class="summary-line"><span>التوصيل</span><strong id="sumDelivery">0.00 د.أ</strong></div>
-            <div class="summary-line summary-total"><span>الإجمالي</span><span id="sumTotal">0.00 د.أ</span></div>
-            <div class="summary-line" style="color:var(--accent);"><span>الباقي</span><strong id="sumChange">0.00 د.أ</strong></div>
+            <div class="summary-line"><span>الأصناف (<span id="sumCount">0</span>)</span><strong id="sumSubtotal">0.00</strong></div>
+            <div class="summary-line"><span>الخصم</span><strong id="sumDiscount">0.00</strong></div>
+            <div class="summary-line"><span>التوصيل (تسعيرة البائع)</span><strong id="sumDelivery">0.00</strong></div>
+            <div class="summary-line summary-total"><span>الإجمالي</span><span id="sumTotal">0.00</span></div>
+            <div class="summary-line" style="color:var(--accent);"><span>الباقي</span><strong id="sumChange">0.00</strong></div>
           </div>
 
           <div class="two-col">
@@ -766,24 +717,30 @@
           </form>
         </div>
 
-        <!-- CSV Import / Export -->
+        <!-- Delivery Pricing & CSV -->
         <div class="panel">
-          <h2 style="margin:0 0 8px;font-size:1rem;color:var(--brand-dark);">📄 رفع مجموعة أصناف (CSV)</h2>
-          <p style="font-size:0.78rem;color:var(--muted);margin:0 0 6px;">
-            الأعمدة: <code style="background:var(--soft);padding:1px 5px;border-radius:5px;direction:ltr;">name,category,pack,price,stock,barcode,desc</code>
-          </p>
+          <h2 style="margin:0 0 8px;font-size:1rem;color:var(--brand-dark);">🚚 تسعيرة التوصيل (اختيار البائع)</h2>
+          <div class="two-col" style="margin-bottom:10px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="vendorDeliveryFeeInput">سعر التوصيل الافتراضي (د.أ)</label>
+              <input id="vendorDeliveryFeeInput" class="input" type="number" min="0" step="0.05" value="2.00" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="vendorDeliveryLabelInput">وصف التوصيل للعميل</label>
+              <input id="vendorDeliveryLabelInput" class="input" type="text" value="توصيل معتمد من البائع" />
+            </div>
+          </div>
+          <button id="saveDeliverySettingsBtn" class="btn btn-primary btn-sm" type="button" style="width:100%;margin-bottom:12px;">حفظ تسعيرة التوصيل</button>
 
+          <h2 style="margin:0 0 6px;font-size:0.96rem;color:var(--brand-dark);">📄 رفع مجموعة أصناف (CSV)</h2>
           <div class="dropzone">
             <input id="csvFileInput" type="file" accept=".csv,text/csv" style="max-width:100%;font-size:0.78rem;" />
-            <p style="font-size:0.74rem;color:var(--muted);margin:6px 0 0;">UTF-8 لإضافة أو تحديث الأصناف دفعة واحدة.</p>
           </div>
-
           <div class="two-col">
             <button id="downloadCsvTemplateBtn" class="btn btn-outline btn-sm" type="button">⬇️ قالب CSV</button>
             <button id="exportProductsJsonBtn" class="btn btn-outline btn-sm" type="button">⬇️ تصدير JSON</button>
           </div>
-
-          <div id="csvImportResult" style="margin-top:8px;font-size:0.78rem;font-weight:700;color:var(--brand-dark);"></div>
+          <div id="csvImportResult" style="margin-top:6px;font-size:0.78rem;font-weight:700;color:var(--brand-dark);"></div>
         </div>
       </div>
 
@@ -800,22 +757,10 @@
     <!-- ==================== SALES VIEW ==================== -->
     <section id="view-sales" class="view">
       <div class="stats-row">
-        <div class="stat-card">
-          <small>مبيعات اليوم</small>
-          <strong id="statTodayTotal">0.00 د.أ</strong>
-        </div>
-        <div class="stat-card">
-          <small>فواتير اليوم</small>
-          <strong id="statTodayCount">0</strong>
-        </div>
-        <div class="stat-card">
-          <small>الإجمالي الكلي</small>
-          <strong id="statAllTotal">0.00 د.أ</strong>
-        </div>
-        <div class="stat-card">
-          <small>عدد الأصناف</small>
-          <strong id="statProductsCount">0</strong>
-        </div>
+        <div class="stat-card"><small>مبيعات اليوم</small><strong id="statTodayTotal">0.00</strong></div>
+        <div class="stat-card"><small>فواتير اليوم</small><strong id="statTodayCount">0</strong></div>
+        <div class="stat-card"><small>الإجمالي الكلي</small><strong id="statAllTotal">0.00</strong></div>
+        <div class="stat-card"><small>عدد الأصناف</small><strong id="statProductsCount">0</strong></div>
       </div>
 
       <div class="panel">
@@ -833,7 +778,7 @@
                 <th>الفاتورة</th>
                 <th>الوقت</th>
                 <th>العميل</th>
-                <th>الأصناف</th>
+                <th>الاستلام</th>
                 <th>الدفع</th>
                 <th>الإجمالي</th>
                 <th>طباعة</th>
@@ -851,11 +796,23 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        products: "talabak_pos_products_v2",
-        cart: "talabak_pos_cart_v2",
-        sales: "talabak_pos_sales_v2"
+        products: "talabak_pos_products_v3",
+        cart: "talabak_pos_cart_v3",
+        sales: "talabak_pos_sales_v3",
+        currency: "talabak_pos_currency_v3",
+        delivery: "talabak_pos_delivery_v3"
       };
       const DEFAULT_WHATSAPP = "962786645862";
+
+      const CURRENCIES = {
+        JOD: { flag: "🇯🇴", code: "JOD", symbol: "د.أ", rate: 1.0, decimals: 2 },
+        SAR: { flag: "🇸🇦", code: "SAR", symbol: "ر.س", rate: 5.29, decimals: 2 },
+        AED: { flag: "🇦🇪", code: "AED", symbol: "د.إ", rate: 5.18, decimals: 2 },
+        QAR: { flag: "🇶🇦", code: "QAR", symbol: "ر.ق", rate: 5.13, decimals: 2 },
+        KWD: { flag: "🇰🇼", code: "KWD", symbol: "د.ك", rate: 0.43, decimals: 3 },
+        EGP: { flag: "🇪🇬", code: "EGP", symbol: "ج.م", rate: 69.0, decimals: 2 },
+        USD: { flag: "🇺🇸", code: "USD", symbol: "$", rate: 1.41, decimals: 2 }
+      };
 
       const DEFAULT_PRODUCTS = [
         { id: "p-1", name: "قهوة تركية وسط", category: "قهوة", desc: "", barcode: "COF-1", stock: 40, packs: [{ label: "100 غ", price: 1.00 }, { label: "250 غ", price: 2.50 }, { label: "500 غ", price: 5.00 }] },
@@ -877,6 +834,9 @@
         products: readLS(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
         cart: readLS(STORAGE_KEYS.cart, []),
         sales: readLS(STORAGE_KEYS.sales, []),
+        currency: readLS(STORAGE_KEYS.currency, "JOD"),
+        delivery: readLS(STORAGE_KEYS.delivery, { fee: 2.00, label: "توصيل معتمد من البائع" }),
+        pickupType: "",
         category: "الكل",
         search: "",
         vendorSearch: "",
@@ -893,6 +853,50 @@
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
       }
 
+      function currentCur() {
+        return CURRENCIES[state.currency] || CURRENCIES.JOD;
+      }
+
+      function formatMoney(jodAmount) {
+        const cur = currentCur();
+        const val = Number(jodAmount || 0) * cur.rate;
+        return `${val.toFixed(cur.decimals)} ${cur.symbol}`;
+      }
+
+      // Currency Picker
+      const currencySelect = document.getElementById("currencySelect");
+      const currencyFlag = document.getElementById("currencyFlag");
+      currencySelect.value = state.currency;
+      currencyFlag.textContent = currentCur().flag;
+      document.getElementById("paidCurrencyLabel").textContent = currentCur().symbol;
+
+      currencySelect.onchange = () => {
+        state.currency = currencySelect.value;
+        writeLS(STORAGE_KEYS.currency, state.currency);
+        currencyFlag.textContent = currentCur().flag;
+        document.getElementById("paidCurrencyLabel").textContent = currentCur().symbol;
+        renderPosGrid();
+        renderCart();
+        renderVendorCards();
+        renderSales();
+        toast("تم تغيير العملة إلى " + currentCur().symbol);
+      };
+
+      // Vendor Delivery Settings Init
+      const vendorFeeInput = document.getElementById("vendorDeliveryFeeInput");
+      const vendorLabelInput = document.getElementById("vendorDeliveryLabelInput");
+      vendorFeeInput.value = Number(state.delivery.fee ?? 2.0).toFixed(2);
+      vendorLabelInput.value = state.delivery.label || "توصيل معتمد من البائع";
+
+      document.getElementById("saveDeliverySettingsBtn").onclick = () => {
+        const fee = Math.max(0, Number(vendorFeeInput.value) || 0);
+        const label = (vendorLabelInput.value || "توصيل معتمد من البائع").trim();
+        state.delivery = { fee, label };
+        writeLS(STORAGE_KEYS.delivery, state.delivery);
+        renderCart();
+        toast("تم حفظ تسعيرة التوصيل: " + formatMoney(fee));
+      };
+
       // Tabs
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -905,7 +909,7 @@
         });
       });
 
-      // Pack vs Weight mode in Vendor Add form
+      // Pack vs Weight mode
       const unitSelect = document.getElementById("pUnitSelect");
       const customUnitWrap = document.getElementById("customUnitWrap");
       const customUnitInput = document.getElementById("pCustomUnit");
@@ -917,11 +921,9 @@
 
       function updateVendorUnitUI() {
         const isWeight = state.addMode === "weight";
-        const isCustom = unitSelect.value === "مخصص";
-        customUnitWrap.style.display = isCustom ? "block" : "none";
+        customUnitWrap.style.display = unitSelect.value === "مخصص" ? "block" : "none";
         weightCalcBox.style.display = isWeight ? "block" : "none";
         priceLabel.textContent = isWeight ? "السعر المعتمد (د.أ) *" : "سعر العبوة (د.أ) *";
-
         if (isWeight) {
           const factor = Number(unitSelect.options[unitSelect.selectedIndex].dataset.factor || 1);
           const kilo = Number(kiloPriceInput.value) || 0;
@@ -937,14 +939,12 @@
         document.getElementById("modeWeightBtn").classList.remove("active");
         updateVendorUnitUI();
       };
-
       document.getElementById("modeWeightBtn").onclick = () => {
         state.addMode = "weight";
         document.getElementById("modeWeightBtn").classList.add("active");
         document.getElementById("modePackBtn").classList.remove("active");
         updateVendorUnitUI();
       };
-
       unitSelect.onchange = updateVendorUnitUI;
       kiloPriceInput.oninput = updateVendorUnitUI;
 
@@ -989,7 +989,7 @@
                 `).join("")}
               </div>
               <div class="card-foot">
-                <span class="price">${Number(pack.price).toFixed(2)}</span>
+                <span class="price">${formatMoney(pack.price)}</span>
                 <button type="button" class="btn btn-primary btn-sm" data-add="${p.id}">+ أضف</button>
               </div>
             </article>
@@ -1015,18 +1015,37 @@
         });
       }
 
+      function getDeliveryFeeForOrder() {
+        if (!state.cart.length) return 0;
+        if (state.pickupType === "delivery") return Number(state.delivery.fee || 0);
+        return 0;
+      }
+
       function getTotals() {
         const count = state.cart.reduce((s, c) => s + c.qty, 0);
         const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
         const discount = Math.max(0, Number(document.getElementById("discountInput").value) || 0);
-        const delivery = state.cart.length ? (Number(document.getElementById("deliveryZone").value) || 0) : 0;
+        const delivery = getDeliveryFeeForOrder();
         const total = Math.max(0, subtotal - discount + delivery);
-        const paid = Number(document.getElementById("paidInput").value) || 0;
-        const change = paid > 0 ? Math.max(0, paid - total) : 0;
-        return { count, subtotal, discount, delivery, total, paid, change };
+        const paidLocal = Number(document.getElementById("paidInput").value) || 0;
+        const totalLocal = total * currentCur().rate;
+        const changeLocal = paidLocal > 0 ? Math.max(0, paidLocal - totalLocal) : 0;
+        return { count, subtotal, discount, delivery, total, changeLocal };
+      }
+
+      function syncPickupLockUI() {
+        const note = document.getElementById("deliveryLockNote");
+        const labelEl = document.getElementById("vendorDeliveryPriceLabel");
+        if (state.pickupType === "delivery") {
+          note.classList.add("show");
+          labelEl.textContent = `${state.delivery.label} · ${formatMoney(state.delivery.fee)}`;
+        } else {
+          note.classList.remove("show");
+        }
       }
 
       function renderCart() {
+        syncPickupLockUI();
         const box = document.getElementById("cartItems");
         if (!state.cart.length) {
           box.innerHTML = `<p style="text-align:center;color:var(--muted);padding:14px 0;font-size:0.82rem;">السلة فارغة.</p>`;
@@ -1035,7 +1054,7 @@
             <div class="cart-row">
               <div style="min-width:0;">
                 <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
-                <div style="font-size:0.72rem;color:var(--muted);">${c.packLabel} × ${c.price.toFixed(2)} = ${(c.price * c.qty).toFixed(2)}</div>
+                <div style="font-size:0.72rem;color:var(--muted);">${c.packLabel} × ${c.qty} = ${formatMoney(c.price * c.qty)}</div>
               </div>
               <div class="qty-box">
                 <button class="qty-btn" type="button" data-k="${c.key}" data-d="-1">-</button>
@@ -1058,17 +1077,23 @@
         }
 
         const t = getTotals();
+        const cur = currentCur();
         document.getElementById("sumCount").textContent = t.count;
-        document.getElementById("sumSubtotal").textContent = t.subtotal.toFixed(2) + " د.أ";
-        document.getElementById("sumDiscount").textContent = t.discount.toFixed(2) + " د.أ";
-        document.getElementById("sumDelivery").textContent = t.delivery.toFixed(2) + " د.أ";
-        document.getElementById("sumTotal").textContent = t.total.toFixed(2) + " د.أ";
-        document.getElementById("sumChange").textContent = t.change.toFixed(2) + " د.أ";
+        document.getElementById("sumSubtotal").textContent = formatMoney(t.subtotal);
+        document.getElementById("sumDiscount").textContent = formatMoney(t.discount);
+        document.getElementById("sumDelivery").textContent = formatMoney(t.delivery);
+        document.getElementById("sumTotal").textContent = formatMoney(t.total);
+        document.getElementById("sumChange").textContent = `${t.changeLocal.toFixed(cur.decimals)} ${cur.symbol}`;
       }
+
+      const pickupSelect = document.getElementById("pickupLocation");
+      pickupSelect.onchange = () => {
+        state.pickupType = pickupSelect.value;
+        renderCart();
+      };
 
       document.getElementById("posSearch").oninput = e => { state.search = e.target.value; renderPosGrid(); };
       document.getElementById("discountInput").oninput = renderCart;
-      document.getElementById("deliveryZone").onchange = renderCart;
       document.getElementById("paidInput").oninput = renderCart;
       document.getElementById("clearCartBtn").onclick = () => {
         state.cart = [];
@@ -1078,40 +1103,53 @@
       };
 
       function buildReceiptText(sale) {
+        const cur = CURRENCIES[sale.currency] || currentCur();
+        const fmt = n => `${(Number(n || 0) * cur.rate).toFixed(cur.decimals)} ${cur.symbol}`;
         return [
           "طلبك عندك · فاتورة #" + sale.id,
-          ...sale.items.map(i => `- ${i.name} (${i.packLabel}) × ${i.qty} = ${(i.price * i.qty).toFixed(2)}`),
-          "الإجمالي: " + sale.total.toFixed(2) + " د.أ",
+          "الاستلام: " + sale.pickupLabel,
+          ...sale.items.map(i => `- ${i.name} (${i.packLabel}) × ${i.qty} = ${fmt(i.price * i.qty)}`),
+          ...(sale.delivery > 0 ? ["التوصيل: " + fmt(sale.delivery)] : []),
+          "الإجمالي: " + fmt(sale.total),
           "الدفع: " + sale.paymentMethod
         ].join("\n");
       }
 
       function printSale(sale) {
+        const cur = CURRENCIES[sale.currency] || currentCur();
+        const fmt = n => `${(Number(n || 0) * cur.rate).toFixed(cur.decimals)} ${cur.symbol}`;
         const area = document.getElementById("printArea");
         area.innerHTML = `
           <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:5px;margin-bottom:5px;">
             <h2 style="margin:0;font-size:15px;">طلبك عندك</h2>
-            <div style="font-size:11px;">فاتورة #${sale.id}</div>
+            <div style="font-size:11px;">فاتورة #${sale.id} · ${sale.pickupLabel}</div>
           </div>
           <table style="width:100%;font-size:11px;border-collapse:collapse;">
-            ${sale.items.map(i => `<tr><td>${i.name} (${i.packLabel}) × ${i.qty}</td><td style="text-align:left;">${(i.price * i.qty).toFixed(2)}</td></tr>`).join("")}
+            ${sale.items.map(i => `<tr><td>${i.name} (${i.packLabel}) × ${i.qty}</td><td style="text-align:left;">${fmt(i.price * i.qty)}</td></tr>`).join("")}
           </table>
-          <div style="font-weight:bold;font-size:13px;margin-top:6px;">الإجمالي: ${sale.total.toFixed(2)} د.أ</div>
+          ${sale.delivery > 0 ? `<div style="font-size:11px;margin-top:4px;">التوصيل: ${fmt(sale.delivery)}</div>` : ""}
+          <div style="font-weight:bold;font-size:13px;margin-top:6px;">الإجمالي: ${fmt(sale.total)}</div>
         `;
         window.print();
       }
 
       function createSaleFromCart() {
         if (!state.cart.length) { toast("أضف صنفاً أولاً."); return null; }
+        if (!state.pickupType) {
+          toast("يرجى تحديد مكان الاستلام أولاً (استلام من المحل أو توصيل).");
+          pickupSelect.focus();
+          return null;
+        }
         const t = getTotals();
-        const zoneSel = document.getElementById("deliveryZone");
         const sale = {
           id: "POS-" + String(Date.now()).slice(-6),
           createdAt: Date.now(),
+          currency: state.currency,
+          pickupType: state.pickupType,
+          pickupLabel: state.pickupType === "delivery" ? state.delivery.label : "استلام من المحل",
           customerName: document.getElementById("customerName").value.trim(),
           customerPhone: document.getElementById("customerPhone").value.trim(),
           paymentMethod: document.getElementById("paymentMethod").value,
-          zoneLabel: zoneSel.options[zoneSel.selectedIndex].dataset.label || "",
           subtotal: t.subtotal,
           discount: t.discount,
           delivery: t.delivery,
@@ -1187,7 +1225,7 @@
           <div class="v-card">
             <div style="color:var(--accent);font-weight:700;font-size:0.64rem;">${p.category}</div>
             <strong>${p.name}</strong>
-            <div class="v-packs">${p.packs.map(pk => `${pk.label}: ${Number(pk.price).toFixed(2)}`).join(" · ")}</div>
+            <div class="v-packs">${p.packs.map(pk => `${pk.label}: ${formatMoney(pk.price)}`).join(" · ")}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px;border-top:1px solid var(--border);">
               <span style="color:var(--muted);font-size:0.64rem;">مخزون ${p.stock ?? 0}</span>
               <button type="button" class="btn btn-danger btn-sm" data-del="${p.id}">حذف</button>
@@ -1287,9 +1325,9 @@
       function renderSales() {
         const todayStr = new Date().toDateString();
         const todaySales = state.sales.filter(s => new Date(s.createdAt).toDateString() === todayStr);
-        document.getElementById("statTodayTotal").textContent = todaySales.reduce((s, x) => s + Number(x.total || 0), 0).toFixed(2) + " د.أ";
+        document.getElementById("statTodayTotal").textContent = formatMoney(todaySales.reduce((s, x) => s + Number(x.total || 0), 0));
         document.getElementById("statTodayCount").textContent = todaySales.length;
-        document.getElementById("statAllTotal").textContent = state.sales.reduce((s, x) => s + Number(x.total || 0), 0).toFixed(2) + " د.أ";
+        document.getElementById("statAllTotal").textContent = formatMoney(state.sales.reduce((s, x) => s + Number(x.total || 0), 0));
         document.getElementById("statProductsCount").textContent = state.products.length;
 
         const tbody = document.getElementById("salesTableBody");
@@ -1302,9 +1340,9 @@
             <td><strong>${s.id}</strong></td>
             <td>${new Date(s.createdAt).toLocaleTimeString("ar-JO", { hour: "2-digit", minute: "2-digit" })}</td>
             <td>${s.customerName || "كاش"}</td>
-            <td>${s.items.reduce((a, b) => a + b.qty, 0)}</td>
+            <td>${s.pickupLabel || "-"}</td>
             <td>${s.paymentMethod}</td>
-            <td><strong>${Number(s.total).toFixed(2)}</strong></td>
+            <td><strong>${formatMoney(s.total)}</strong></td>
             <td><button type="button" class="btn btn-outline btn-sm" data-print="${s.id}">طباعة</button></td>
           </tr>
         `).join("");
@@ -1315,8 +1353,8 @@
       }
 
       document.getElementById("exportSalesCsvBtn").onclick = () => {
-        const rows = ["id,date,customer,payment,total"];
-        state.sales.forEach(s => rows.push(`${s.id},"${new Date(s.createdAt).toLocaleString("ar-JO")}","${s.customerName || ""}","${s.paymentMethod}",${s.total.toFixed(2)}`));
+        const rows = ["id,date,customer,pickup,payment,total_jod"];
+        state.sales.forEach(s => rows.push(`${s.id},"${new Date(s.createdAt).toLocaleString("ar-JO")}","${s.customerName || ""}","${s.pickupLabel || ""}","${s.paymentMethod}",${Number(s.total || 0).toFixed(2)}`));
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
         a.download = "talabak_sales.csv";
