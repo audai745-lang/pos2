@@ -383,6 +383,12 @@
     .field { margin-bottom: 8px; min-width: 0; }
     .field label { display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 3px; }
 
+    .gps-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     .delivery-lock-note {
       background: #fff9ee;
       border: 1px solid #f0d7a5;
@@ -441,6 +447,41 @@
       overflow: hidden;
     }
     .v-packs { color: var(--brand-dark); font-weight: 700; font-size: 0.65rem; line-height: 1.3; }
+    .v-actions {
+      display: flex;
+      gap: 3px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .v-actions .btn { flex: 1 1 auto; padding: 3px 4px; font-size: 0.62rem; }
+
+    .csv-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .edit-banner {
+      background: #eef6f1;
+      border: 1px solid #b9d7c6;
+      color: var(--brand-dark);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .edit-banner.show { display: flex; }
 
     /* Mobile Floating Cart Shortcut */
     .mobile-cart-bar {
@@ -570,9 +611,17 @@
             </div>
           </div>
 
+          <div class="field" id="gpsWrap">
+            <label for="custGps">رابط الموقع الجغرافي (GPS) *</label>
+            <div class="gps-row">
+              <input id="custGps" class="input" type="url" dir="ltr" required placeholder="https://maps.google.com/?q=..." />
+              <button id="getGpsBtn" class="btn btn-outline btn-sm" type="button" style="white-space:nowrap;">📍 تحديد موقعي</button>
+            </div>
+          </div>
+
           <div class="field" id="addressWrap" style="display:none;">
-            <label for="custAddress">العنوان / رابط الموقع (GPS) *</label>
-            <input id="custAddress" class="input" type="text" placeholder="المدينة، الحي، أقرب معلم أو رابط الخريطة" />
+            <label for="custAddress">تفاصيل العنوان (اختياري مع GPS)</label>
+            <input id="custAddress" class="input" type="text" placeholder="المدينة، الحي، أقرب معلم" />
           </div>
 
           <div class="summary-box">
@@ -622,8 +671,8 @@
                 <input id="vStorePhone" class="input" type="tel" dir="ltr" required placeholder="9627XXXXXXXX" />
               </div>
               <div class="field">
-                <label for="vDeliveryFee">تكلفة التوصيل الثابتة (د.أ أساس) *</label>
-                <input id="vDeliveryFee" class="input" type="number" step="0.05" min="0" required />
+                <label id="vDeliveryFeeLabel" for="vDeliveryFee">تكلفة التوصيل الثابتة (د.أ) *</label>
+                <input id="vDeliveryFee" class="input" type="number" step="0.01" min="0" required />
               </div>
             </div>
 
@@ -636,9 +685,14 @@
           </form>
         </div>
 
-        <!-- Quick Product Add -->
+        <!-- Quick Product Add / Edit -->
         <div class="panel">
-          <h2 style="margin:0 0 8px;font-size:1rem;color:var(--brand-dark);">➕ إضافة صنف سريع</h2>
+          <h2 id="productFormTitle" style="margin:0 0 8px;font-size:1rem;color:var(--brand-dark);">➕ إضافة صنف سريع</h2>
+
+          <div id="editBanner" class="edit-banner">
+            <span>✏️ وضع التعديل للصنف المحدد</span>
+            <button id="cancelEditBtn" class="btn btn-outline btn-sm" type="button">إلغاء</button>
+          </div>
 
           <div class="mode-pills" role="tablist">
             <button type="button" class="mode-pill active" id="modePackBtn">📦 عبوة جاهزة</button>
@@ -683,7 +737,7 @@
             <div id="weightCalcBox" style="display:none;background:var(--soft);border:1px solid #c5ddd0;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:0.78rem;">
               <div class="two-col">
                 <div>
-                  <label for="pKiloPrice" style="font-size:0.72rem;font-weight:700;">سعر الكيلو (د.أ)</label>
+                  <label id="pKiloPriceLabel" for="pKiloPrice" style="font-size:0.72rem;font-weight:700;">سعر الكيلو (د.أ)</label>
                   <input id="pKiloPrice" class="input" type="number" step="0.01" min="0.01" placeholder="6.00" />
                 </div>
                 <div style="display:flex;flex-direction:column;justify-content:flex-end;">
@@ -693,18 +747,29 @@
               </div>
             </div>
 
-            <button class="btn btn-primary" type="submit" style="width:100%;">إضافة الصنف للمتجر</button>
+            <button id="saveProductBtn" class="btn btn-primary" type="submit" style="width:100%;">إضافة الصنف للمتجر</button>
           </form>
         </div>
       </div>
 
-      <!-- Vendor Products List (3 compact columns on mobile) -->
+      <!-- Vendor Products List + CSV Import/Export -->
       <div class="panel" style="margin-top:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <h2 style="margin:0;font-size:0.98rem;color:var(--brand-dark);">أصناف المتجر (<span id="vendorCount">0</span>)</h2>
           <input id="vendorSearch" class="input" type="search" placeholder="بحث..." style="max-width:200px;" />
         </div>
+
         <div id="vendorCardsGrid" class="vendor-cards-grid"></div>
+
+        <div class="csv-bar">
+          <button id="exportCsvBtn" class="btn btn-outline btn-sm" type="button">📤 تصدير الأصناف CSV</button>
+          <button id="downloadCsvTemplateBtn" class="btn btn-outline btn-sm" type="button">📄 نموذج CSV</button>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;margin:0;">
+            📥 استيراد ملف CSV
+            <input id="importCsvInput" type="file" accept=".csv,text/csv" style="display:none;" />
+          </label>
+          <span style="font-size:0.72rem;color:var(--muted);">الأعمدة: <code dir="ltr">name,category,pack,price</code></span>
+        </div>
       </div>
 
       <!-- Incoming Orders Log -->
@@ -717,6 +782,7 @@
                 <th>الطلب</th>
                 <th>العميل</th>
                 <th>الاستلام</th>
+                <th>الموقع GPS</th>
                 <th>المجموع</th>
                 <th>التوصيل</th>
                 <th>الإجمالي</th>
@@ -732,11 +798,11 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        store: "talabak_consumer_store_v4",
-        products: "talabak_consumer_products_v4",
-        cart: "talabak_consumer_cart_v4",
-        orders: "talabak_consumer_orders_v4",
-        currency: "talabak_consumer_currency_v4"
+        store: "talabak_consumer_store_v5",
+        products: "talabak_consumer_products_v5",
+        cart: "talabak_consumer_cart_v5",
+        orders: "talabak_consumer_orders_v5",
+        currency: "talabak_consumer_currency_v5"
       };
 
       const CURRENCIES = {
@@ -781,7 +847,8 @@
         search: "",
         vendorSearch: "",
         selectedPack: {},
-        addMode: "pack"
+        addMode: "pack",
+        editingProductId: null
       };
 
       const toastEl = document.getElementById("toast");
@@ -790,11 +857,22 @@
         toastEl.textContent = msg;
         toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
       }
 
       function cur() { return CURRENCIES[state.currency] || CURRENCIES.JOD; }
       function fmt(jod) { const c = cur(); return `${(Number(jod || 0) * c.rate).toFixed(c.decimals)} ${c.symbol}`; }
+      function toLocal(jod) { const c = cur(); return Number((Number(jod || 0) * c.rate).toFixed(c.decimals)); }
+      function toJod(local) { const c = cur(); return Number(local || 0) / c.rate; }
+
+      function updateCurrencyLabels() {
+        const c = cur();
+        document.getElementById("currencyFlag").textContent = c.flag;
+        document.getElementById("vDeliveryFeeLabel").textContent = `تكلفة التوصيل الثابتة (${c.symbol}) *`;
+        document.getElementById("vDeliveryFee").value = toLocal(state.store.deliveryFee || 0).toFixed(c.decimals);
+        document.getElementById("pKiloPriceLabel").textContent = `سعر الكيلو (${c.symbol})`;
+        updateUnitUI();
+      }
 
       function applyStoreBranding() {
         document.title = state.store.name + " · طلب أونلاين";
@@ -807,19 +885,19 @@
         document.getElementById("vStoreLogo").value = state.store.logo || "🛍️";
         document.getElementById("vStoreTagline").value = state.store.tagline || "";
         document.getElementById("vStorePhone").value = state.store.whatsapp || "";
-        document.getElementById("vDeliveryFee").value = Number(state.store.deliveryFee || 0).toFixed(2);
         document.getElementById("vDeliveryLabel").value = state.store.deliveryLabel || "";
+        updateCurrencyLabels();
       }
 
       // Currency Picker
       const currencySelect = document.getElementById("currencySelect");
       currencySelect.value = state.currency;
-      document.getElementById("currencyFlag").textContent = cur().flag;
       currencySelect.onchange = () => {
         state.currency = currencySelect.value;
         writeLS(STORAGE_KEYS.currency, state.currency);
-        document.getElementById("currencyFlag").textContent = cur().flag;
+        updateCurrencyLabels();
         renderShopGrid(); renderCart(); renderVendorCards(); renderOrders();
+        toast(`تم تحويل العرض والتوصيل إلى عملة ${cur().symbol}`);
       };
 
       // Tabs
@@ -837,21 +915,39 @@
         document.getElementById("cartPanel").scrollIntoView({ behavior: "smooth" });
       };
 
-      // Store Settings Save
+      // Geolocation button
+      document.getElementById("getGpsBtn").onclick = () => {
+        if (!navigator.geolocation) {
+          toast("متصفحك لا يدعم تحديد الموقع تلقائياً، الصق الرابط يدوياً.");
+          return;
+        }
+        toast("جاري تحديد موقعك...");
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const { latitude, longitude } = pos.coords;
+            document.getElementById("custGps").value = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+            toast("تم إدراج رابط موقعك (GPS) بنجاح ✅");
+          },
+          () => toast("تعذّر تحديد الموقع، تأكد من السماح بالوصول أو الصق الرابط يدوياً.")
+        );
+      };
+
+      // Store Settings Save (Delivery fee saved using selected currency converted to base JOD)
       document.getElementById("storeSettingsForm").onsubmit = e => {
         e.preventDefault();
+        const feeLocal = Math.max(0, Number(document.getElementById("vDeliveryFee").value) || 0);
         state.store = {
           name: document.getElementById("vStoreName").value.trim() || "طلبك عندك",
           logo: document.getElementById("vStoreLogo").value.trim() || "🛍️",
           tagline: document.getElementById("vStoreTagline").value.trim(),
           whatsapp: document.getElementById("vStorePhone").value.replace(/\D/g, "") || "962786645862",
-          deliveryFee: Math.max(0, Number(document.getElementById("vDeliveryFee").value) || 0),
+          deliveryFee: toJod(feeLocal),
           deliveryLabel: document.getElementById("vDeliveryLabel").value.trim() || "توصيل لباب البيت"
         };
         writeLS(STORAGE_KEYS.store, state.store);
         applyStoreBranding();
         renderCart();
-        toast("تم تحديث اسم المتجر وتسعيرة التوصيل ✅");
+        toast("تم حفظ هوية المتجر وتكلفة التوصيل ✅");
       };
 
       // Shop Categories & Grid
@@ -980,21 +1076,27 @@
         state.cart = []; writeLS(STORAGE_KEYS.cart, state.cart); renderCart();
       };
 
-      // Place Order via WhatsApp
+      // Place Order via WhatsApp (Mandatory GPS validation)
       document.getElementById("placeOrderBtn").onclick = () => {
         if (!state.cart.length) { toast("أضف منتجاً إلى السلة أولاً."); return; }
         if (!state.pickupType) { toast("يرجى اختيار مكان الاستلام."); return; }
         const name = document.getElementById("custName").value.trim();
         const phone = document.getElementById("custPhone").value.trim();
+        const gps = document.getElementById("custGps").value.trim();
         const address = document.getElementById("custAddress").value.trim();
+
         if (!name || !phone) { toast("يرجى إدخال اسمك ورقم هاتفك."); return; }
-        if (state.pickupType === "delivery" && !address) { toast("يرجى إدخال عنوان التوصيل."); return; }
+        if (!gps || !/^https?:\/\//i.test(gps)) {
+          toast("رابط الموقع الجغرافي (GPS) إجباري، اضغط «تحديد موقعي» أو الصق رابط الخريطة.");
+          document.getElementById("custGps").focus();
+          return;
+        }
 
         const t = getTotals();
         const order = {
           id: "ORD-" + String(Date.now()).slice(-6),
           createdAt: Date.now(),
-          name, phone, address,
+          name, phone, gps, address,
           pickupLabel: state.pickupType === "delivery" ? state.store.deliveryLabel : "استلام من المتجر",
           subtotal: t.subtotal,
           delivery: t.delivery,
@@ -1010,7 +1112,8 @@
           `رقم الطلب: #${order.id}`,
           `العميل: ${order.name} (${order.phone})`,
           `الاستلام: ${order.pickupLabel}`,
-          ...(order.address ? [`العنوان: ${order.address}`] : []),
+          `الموقع (GPS): ${order.gps}`,
+          ...(order.address ? [`تفاصيل العنوان: ${order.address}`] : []),
           "---",
           ...order.items.map(i => `• ${i.name} (${i.packLabel}) × ${i.qty} = ${fmt(i.price * i.qty)}`),
           "---",
@@ -1029,7 +1132,7 @@
         toast("تم تجهيز الطلب وإرساله عبر واتساب ✅");
       };
 
-      // Vendor Add Product (Pack / Weight)
+      // Vendor Add / Edit Product (Pack / Weight)
       const unitSelect = document.getElementById("pUnitSelect");
       const customUnitWrap = document.getElementById("customUnitWrap");
       const customUnitInput = document.getElementById("pCustomUnit");
@@ -1038,18 +1141,31 @@
       const kiloPriceInput = document.getElementById("pKiloPrice");
 
       function updateUnitUI() {
+        const c = cur();
         const isW = state.addMode === "weight";
         customUnitWrap.style.display = unitSelect.value === "مخصص" ? "block" : "none";
         weightCalcBox.style.display = isW ? "block" : "none";
-        document.getElementById("pPriceLabel").textContent = isW ? "السعر المعتمد (د.أ) *" : "سعر العبوة (د.أ) *";
+        document.getElementById("pPriceLabel").textContent = isW ? `السعر المعتمد (${c.symbol}) *` : `سعر العبوة (${c.symbol}) *`;
         if (isW) {
           const factor = Number(unitSelect.options[unitSelect.selectedIndex].dataset.factor || 1);
           const kilo = Number(kiloPriceInput.value) || 0;
           const comp = kilo * factor;
-          document.getElementById("calcUnitPriceText").textContent = comp.toFixed(2) + " د.أ";
-          if (kilo > 0) priceInput.value = comp.toFixed(2);
+          document.getElementById("calcUnitPriceText").textContent = `${comp.toFixed(c.decimals)} ${c.symbol}`;
+          if (kilo > 0) priceInput.value = comp.toFixed(c.decimals);
         }
       }
+
+      function exitEditMode() {
+        state.editingProductId = null;
+        document.getElementById("editBanner").classList.remove("show");
+        document.getElementById("productFormTitle").textContent = "➕ إضافة صنف سريع";
+        document.getElementById("saveProductBtn").textContent = "إضافة الصنف للمتجر";
+        document.getElementById("addProductForm").reset();
+        kiloPriceInput.value = "";
+        updateUnitUI();
+      }
+
+      document.getElementById("cancelEditBtn").onclick = exitEditMode;
 
       document.getElementById("modePackBtn").onclick = () => {
         state.addMode = "pack";
@@ -1071,23 +1187,76 @@
         const name = document.getElementById("pName").value.trim();
         const category = document.getElementById("pCategory").value.trim();
         const label = unitSelect.value === "مخصص" ? (customUnitInput.value.trim() || "وحدة") : unitSelect.value;
-        const price = Number(priceInput.value);
-        if (!name || !category || !price) return;
+        const priceLocal = Number(priceInput.value);
+        if (!name || !category || !priceLocal) return;
+        const priceJod = toJod(priceLocal);
 
-        const existing = state.products.find(p => p.name === name);
-        if (existing) {
-          const pk = existing.packs.find(x => x.label === label);
-          if (pk) pk.price = price; else existing.packs.push({ label, price });
+        if (state.editingProductId) {
+          const target = state.products.find(p => p.id === state.editingProductId);
+          if (target) {
+            target.name = name;
+            target.category = category;
+            const pk = target.packs.find(x => x.label === label);
+            if (pk) pk.price = priceJod;
+            else target.packs.push({ label, price: priceJod });
+          }
+          toast("تم حفظ تعديلات الصنف ✅");
+          exitEditMode();
         } else {
-          state.products.unshift({ id: "prd-" + Date.now(), name, category, packs: [{ label, price }] });
+          const existing = state.products.find(p => p.name === name);
+          if (existing) {
+            const pk = existing.packs.find(x => x.label === label);
+            if (pk) pk.price = priceJod; else existing.packs.push({ label, price: priceJod });
+          } else {
+            state.products.unshift({ id: "prd-" + Date.now(), name, category, packs: [{ label, price: priceJod }] });
+          }
+          e.target.reset();
+          kiloPriceInput.value = "";
+          updateUnitUI();
+          toast("تمت إضافة الصنف للمتجر");
         }
+
         writeLS(STORAGE_KEYS.products, state.products);
-        e.target.reset();
-        kiloPriceInput.value = "";
-        updateUnitUI();
         renderCategories(); renderShopGrid(); renderVendorCards();
-        toast("تمت إضافة الصنف للمتجر");
       };
+
+      function startEditProduct(id) {
+        const p = state.products.find(x => x.id === id);
+        if (!p) return;
+        state.editingProductId = id;
+        document.getElementById("pName").value = p.name;
+        document.getElementById("pCategory").value = p.category;
+        const firstPack = p.packs[0] || { label: "عبوة", price: 0 };
+        const matchedOpt = Array.from(unitSelect.options).find(o => o.value === firstPack.label);
+        if (matchedOpt) {
+          unitSelect.value = firstPack.label;
+        } else {
+          unitSelect.value = "مخصص";
+          customUnitInput.value = firstPack.label;
+        }
+        updateUnitUI();
+        priceInput.value = toLocal(firstPack.price).toFixed(cur().decimals);
+        document.getElementById("editBanner").classList.add("show");
+        document.getElementById("productFormTitle").textContent = "✏️ تعديل صنف";
+        document.getElementById("saveProductBtn").textContent = "حفظ التعديلات";
+        document.getElementById("addProductForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function duplicateProduct(id) {
+        const p = state.products.find(x => x.id === id);
+        if (!p) return;
+        const copy = {
+          id: "prd-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          name: p.name + " (نسخة)",
+          category: p.category,
+          packs: p.packs.map(pk => ({ label: pk.label, price: Number(pk.price) }))
+        };
+        const idx = state.products.findIndex(x => x.id === id);
+        state.products.splice(idx + 1, 0, copy);
+        writeLS(STORAGE_KEYS.products, state.products);
+        renderCategories(); renderShopGrid(); renderVendorCards();
+        toast("تم تكرار الصنف ✅");
+      }
 
       function renderVendorCards() {
         const q = state.vendorSearch.trim().toLowerCase();
@@ -1099,12 +1268,19 @@
             <div style="color:var(--accent);font-weight:700;font-size:0.63rem;">${p.category}</div>
             <strong>${p.name}</strong>
             <div class="v-packs">${p.packs.map(pk => `${pk.label}: ${fmt(pk.price)}`).join(" · ")}</div>
-            <button type="button" class="btn btn-danger btn-sm" style="margin-top:auto;" data-del="${p.id}">حذف</button>
+            <div class="v-actions">
+              <button type="button" class="btn btn-outline" data-edit="${p.id}">تعديل</button>
+              <button type="button" class="btn btn-outline" data-dup="${p.id}">تكرار</button>
+              <button type="button" class="btn btn-danger" data-del="${p.id}">حذف</button>
+            </div>
           </div>
         `).join("");
 
+        grid.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => startEditProduct(b.dataset.edit));
+        grid.querySelectorAll("[data-dup]").forEach(b => b.onclick = () => duplicateProduct(b.dataset.dup));
         grid.querySelectorAll("[data-del]").forEach(b => {
           b.onclick = () => {
+            if (state.editingProductId === b.dataset.del) exitEditMode();
             state.products = state.products.filter(p => p.id !== b.dataset.del);
             writeLS(STORAGE_KEYS.products, state.products);
             renderCategories(); renderShopGrid(); renderVendorCards();
@@ -1115,10 +1291,115 @@
 
       document.getElementById("vendorSearch").oninput = e => { state.vendorSearch = e.target.value; renderVendorCards(); };
 
+      // CSV Export / Template / Import
+      function csvEscape(v) {
+        const s = String(v ?? "");
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob(["\uFEFF" + content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("exportCsvBtn").onclick = () => {
+        const rows = ["name,category,pack,price"];
+        state.products.forEach(p => {
+          p.packs.forEach(pk => {
+            rows.push([csvEscape(p.name), csvEscape(p.category), csvEscape(pk.label), Number(pk.price).toFixed(2)].join(","));
+          });
+        });
+        downloadFile("products-export.csv", rows.join("\n"), "text/csv;charset=utf-8;");
+        toast("تم تصدير ملف CSV بنجاح 📤");
+      };
+
+      document.getElementById("downloadCsvTemplateBtn").onclick = () => {
+        const sample = [
+          "name,category,pack,price",
+          "زعتر بلدي,خلطات وأعشاب,250 غ,1.50",
+          "زعتر بلدي,خلطات وأعشاب,500 غ,2.85",
+          "شاي سيلاني,مشروبات,1 كغ,6.00"
+        ].join("\n");
+        downloadFile("products-template.csv", sample, "text/csv;charset=utf-8;");
+        toast("تم تحميل نموذج CSV");
+      };
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else { inQuotes = !inQuotes; }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur); cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur);
+        return out.map(s => s.trim());
+      }
+
+      document.getElementById("importCsvInput").onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const text = String(ev.target.result || "").replace(/^\uFEFF/, "");
+          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length < 2) { toast("ملف CSV فارغ أو غير صالح."); return; }
+
+          const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+          const idxName = headers.indexOf("name");
+          const idxCat = headers.indexOf("category");
+          const idxPack = headers.indexOf("pack");
+          const idxPrice = headers.indexOf("price");
+          if (idxName === -1 || idxPrice === -1) {
+            toast("يجب أن يحتوي الملف على عمودي name و price على الأقل.");
+            return;
+          }
+
+          let added = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            const name = cols[idxName];
+            const category = (idxCat !== -1 && cols[idxCat]) ? cols[idxCat] : "عام";
+            const pack = (idxPack !== -1 && cols[idxPack]) ? cols[idxPack] : "عبوة";
+            const price = parseFloat(cols[idxPrice]);
+            if (!name || isNaN(price) || price <= 0) continue;
+
+            const existing = state.products.find(p => p.name === name);
+            if (existing) {
+              const pk = existing.packs.find(x => x.label === pack);
+              if (pk) pk.price = price; else existing.packs.push({ label: pack, price });
+            } else {
+              state.products.push({ id: "prd-" + Date.now() + "-" + i, name, category, packs: [{ label: pack, price }] });
+            }
+            added++;
+          }
+
+          writeLS(STORAGE_KEYS.products, state.products);
+          renderCategories(); renderShopGrid(); renderVendorCards();
+          toast(`تم استيراد ${added} سطر من ملف CSV بنجاح ✅`);
+          e.target.value = "";
+        };
+        reader.readAsText(file, "UTF-8");
+      };
+
       function renderOrders() {
         const tbody = document.getElementById("ordersTableBody");
         if (!state.orders.length) {
-          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد طلبات بعد.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد طلبات بعد.</td></tr>`;
           return;
         }
         tbody.innerHTML = state.orders.map(o => `
@@ -1126,6 +1407,7 @@
             <td><strong>${o.id}</strong></td>
             <td>${o.name}</td>
             <td>${o.pickupLabel}</td>
+            <td>${o.gps ? `<a href="${o.gps}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;">فتح الخريطة</a>` : "—"}</td>
             <td>${fmt(o.subtotal)}</td>
             <td>${fmt(o.delivery)}</td>
             <td><strong>${fmt(o.total)}</strong></td>
@@ -1134,7 +1416,6 @@
       }
 
       applyStoreBranding();
-      updateUnitUI();
       renderCategories(); renderShopGrid(); renderCart(); renderVendorCards(); renderOrders();
     })();
   </script>
