@@ -71,8 +71,8 @@
     }
 
     .brand-badge {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       background: var(--soft);
       color: var(--brand);
@@ -80,6 +80,15 @@
       place-items: center;
       font-size: 20px;
       flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand h1 {
@@ -120,7 +129,7 @@
       align-items: center;
       gap: 4px;
       background: var(--soft);
-      border: 1.5px solid #c6ddd0;
+      border: 1.5px solid var(--border);
       border-radius: 9px;
       padding: 3px 7px;
     }
@@ -380,6 +389,7 @@
     }
 
     .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
     .field { margin-bottom: 8px; min-width: 0; }
     .field label { display: block; font-size: 0.76rem; font-weight: 700; margin-bottom: 3px; }
 
@@ -387,6 +397,49 @@
       display: flex;
       gap: 6px;
       align-items: center;
+    }
+
+    .logo-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .logo-preview {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 22px;
+    }
+
+    .logo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .zone-list {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .zone-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
     }
 
     .delivery-lock-note {
@@ -467,9 +520,24 @@
       border-top: 1px dashed var(--border);
     }
 
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+      margin-bottom: 8px;
+      align-items: end;
+    }
+
+    .status-select {
+      padding: 4px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
     .edit-banner {
-      background: #eef6f1;
-      border: 1px solid #b9d7c6;
+      background: var(--soft);
+      border: 1px solid var(--border);
       color: var(--brand-dark);
       border-radius: 8px;
       padding: 6px 8px;
@@ -483,7 +551,6 @@
     }
     .edit-banner.show { display: flex; }
 
-    /* Mobile Floating Cart Shortcut */
     .mobile-cart-bar {
       position: fixed;
       bottom: 10px;
@@ -525,8 +592,8 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 520px; }
-    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 720px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
     th { background: var(--soft); color: var(--brand-dark); font-weight: 800; }
   </style>
 </head>
@@ -545,10 +612,10 @@
 
       <div class="header-controls">
         <div class="currency-picker" title="العملة حسب الدولة">
-          <span id="currencyFlag" class="flag-badge">🇯🇴</span>
+          <span id="currencyFlag" class="flag-badge">🇸🇦</span>
           <select id="currencySelect" aria-label="اختيار العملة حسب الدولة">
-            <option value="JOD" selected>🇯🇴 الأردن (د.أ)</option>
-            <option value="SAR">🇸🇦 السعودية (ر.س)</option>
+            <option value="SAR" selected>🇸🇦 السعودية (ر.س)</option>
+            <option value="JOD">🇯🇴 الأردن (د.أ)</option>
             <option value="AED">🇦🇪 الإمارات (د.إ)</option>
             <option value="QAR">🇶🇦 قطر (ر.ق)</option>
             <option value="KWD">🇰🇼 الكويت (د.ك)</option>
@@ -580,24 +647,33 @@
 
         <!-- Consumer Cart & Checkout -->
         <div class="panel" id="cartPanel">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h2 style="margin:0;font-size:1rem;color:var(--brand-dark);">🛍️ سلة الطلب</h2>
-            <button id="clearCartBtn" class="btn btn-danger btn-sm" type="button">إفراغ</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <h2 style="margin:0;font-size:1rem;color:var(--brand-dark);">🛍️ سلة الطلب (<span id="cartHeaderCount">0</span>)</h2>
+            <div style="display:flex;gap:5px;">
+              <button id="cancelOrderBtn" class="btn btn-outline btn-sm" type="button">إلغاء الطلب</button>
+              <button id="clearCartBtn" class="btn btn-danger btn-sm" type="button">إفراغ</button>
+            </div>
           </div>
 
           <div id="cartItems" class="cart-items"></div>
 
-          <div class="field">
-            <label for="pickupLocation">مكان الاستلام *</label>
-            <select id="pickupLocation">
-              <option value="">— اختر طريقة الاستلام —</option>
-              <option value="pickup">استلام من المتجر (مجاني)</option>
-              <option value="delivery">توصيل إلى عنواني</option>
-            </select>
+          <div class="two-col">
+            <div class="field">
+              <label for="pickupLocation">مكان الاستلام *</label>
+              <select id="pickupLocation">
+                <option value="">— اختر —</option>
+                <option value="pickup">استلام من المتجر (مجاني)</option>
+                <option value="delivery">توصيل إلى عنواني</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="deliveryZoneSelect">المنطقة (توصيل متغير)</label>
+              <select id="deliveryZoneSelect"></select>
+            </div>
           </div>
 
           <div id="deliveryLockNote" class="delivery-lock-note">
-            🚚 تم احتساب تكلفة التوصيل المحددة من <span id="lockStoreName">المتجر</span>: <strong id="lockDeliveryFee">0.00</strong>
+            🚚 شركة التوصيل: <span id="lockCarrierName">—</span> · التكلفة: <strong id="lockDeliveryFee">0.00</strong>
           </div>
 
           <div class="two-col">
@@ -607,7 +683,7 @@
             </div>
             <div class="field">
               <label for="custPhone">رقم هاتفك *</label>
-              <input id="custPhone" class="input" type="tel" dir="ltr" placeholder="07XXXXXXXX" />
+              <input id="custPhone" class="input" type="tel" dir="ltr" placeholder="05XXXXXXXX / 07XXXXXXXX" />
             </div>
           </div>
 
@@ -624,7 +700,18 @@
             <input id="custAddress" class="input" type="text" placeholder="المدينة، الحي، أقرب معلم" />
           </div>
 
+          <div class="field">
+            <label for="paymentMethod">خيارات الدفع *</label>
+            <select id="paymentMethod">
+              <option value="cash">💵 الدفع عند الاستلام (نقداً)</option>
+              <option value="cliq_transfer">🏦 تحويل بنكي / CliQ</option>
+              <option value="mada_card">💳 بطاقة مدى / فيزا عند الاستلام</option>
+              <option value="apple_pay">📱 Apple Pay / تحويل إلكتروني</option>
+            </select>
+          </div>
+
           <div class="summary-box">
+            <div class="summary-line"><span>عدد المنتجات</span><strong id="sumQtyItems">0 منتج</strong></div>
             <div class="summary-line"><span>مجموع المنتجات (<span id="sumCount">0</span>)</span><strong id="sumSubtotal">0.00</strong></div>
             <div class="summary-line"><span>تكلفة التوصيل</span><strong id="sumDelivery">0.00</strong></div>
             <div class="summary-line summary-total"><span>الإجمالي المطلوب</span><span id="sumTotal">0.00</span></div>
@@ -638,7 +725,7 @@
 
       <div id="mobileCartBar" class="mobile-cart-bar">
         <span>🛒 السلة (<span id="mBarCount">0</span>)</span>
-        <span id="mBarTotal">0.00 د.أ</span>
+        <span id="mBarTotal">0.00 ر.س</span>
       </div>
     </section>
 
@@ -649,14 +736,38 @@
         <div class="panel">
           <h2 style="margin:0 0 8px;font-size:1rem;color:var(--brand-dark);">🏪 هوية المتجر وإعدادات التوصيل</h2>
           <form id="storeSettingsForm">
+            <div class="field">
+              <label>شعار المتجر (صورة بحجم مناسب من جهازك)</label>
+              <div class="logo-upload-box">
+                <div id="logoPreviewBox" class="logo-preview">🛍️</div>
+                <div style="flex:1;min-width:0;">
+                  <label class="btn btn-outline btn-sm" style="cursor:pointer;margin-bottom:4px;">
+                    🖼️ اختيار صورة من جهازك
+                    <input id="logoFileInput" type="file" accept="image/*" style="display:none;" />
+                  </label>
+                  <button id="removeLogoBtn" class="btn btn-danger btn-sm" type="button">إزالة الصورة</button>
+                  <div style="font-size:0.68rem;color:var(--muted);margin-top:3px;">يتم ضغطها تلقائياً إلى 256×256px.</div>
+                </div>
+              </div>
+            </div>
+
             <div class="two-col">
               <div class="field">
                 <label for="vStoreName">اسم المتجر الفعلي (اسم التطبيق) *</label>
                 <input id="vStoreName" class="input" type="text" required placeholder="مثال: عطارة أبو حامد" />
               </div>
               <div class="field">
-                <label for="vStoreLogo">شعار / إيموجي المتجر</label>
-                <input id="vStoreLogo" class="input" type="text" placeholder="🛍️ أو 🌿" maxlength="4" />
+                <label for="vThemeColor">لون التطبيق العام</label>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input id="vThemeColor" type="color" value="#1f5c3e" style="width:46px;height:34px;border:1px solid var(--border);border-radius:7px;padding:2px;cursor:pointer;" />
+                  <select id="vThemePreset" class="input">
+                    <option value="#1f5c3e">أخضر زمردي</option>
+                    <option value="#0f4c81">أزرق ملكي</option>
+                    <option value="#7c2d12">بني داكن</option>
+                    <option value="#6b21a8">بنفسجي</option>
+                    <option value="#991b1b">أحمر عنابي</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -665,24 +776,41 @@
               <input id="vStoreTagline" class="input" type="text" placeholder="أجود المنتجات الطازجة وتوصيل سريع" />
             </div>
 
-            <div class="two-col">
+            <div class="three-col">
               <div class="field">
-                <label for="vStorePhone">رقم واتساب استقبال الطلبات *</label>
-                <input id="vStorePhone" class="input" type="tel" dir="ltr" required placeholder="9627XXXXXXXX" />
+                <label for="vStorePhone">رقم واتساب الطلبات *</label>
+                <input id="vStorePhone" class="input" type="tel" dir="ltr" required placeholder="9665XXXXXXXX" />
               </div>
               <div class="field">
-                <label id="vDeliveryFeeLabel" for="vDeliveryFee">تكلفة التوصيل الثابتة (د.أ) *</label>
+                <label for="vDeliveryCarrier">شركة التوصيل *</label>
+                <input id="vDeliveryCarrier" class="input" type="text" required placeholder="مثال: سمسا / أرامكس / مندوبنا" />
+              </div>
+              <div class="field">
+                <label id="vDeliveryFeeLabel" for="vDeliveryFee">تكلفة التوصيل الثابتة (ر.س) *</label>
                 <input id="vDeliveryFee" class="input" type="number" step="0.01" min="0" required />
               </div>
             </div>
 
             <div class="field">
               <label for="vDeliveryLabel">وصف التوصيل للمستهلك</label>
-              <input id="vDeliveryLabel" class="input" type="text" placeholder="مثال: توصيل خلال 12 ساعة داخل السلط" />
+              <input id="vDeliveryLabel" class="input" type="text" placeholder="مثال: توصيل خلال 12 ساعة" />
             </div>
 
-            <button class="btn btn-primary" type="submit" style="width:100%;">💾 حفظ اسم المتجر والتسعيرة</button>
+            <button class="btn btn-primary" type="submit" style="width:100%;">💾 حفظ الهوية واللون وإعدادات التوصيل</button>
           </form>
+
+          <!-- Variable Delivery Cost by Zone -->
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">
+            <h3 style="margin:0 0 6px;font-size:0.9rem;color:var(--brand-dark);">🗺️ تكلفة التوصيل المتغيرة حسب المنطقة</h3>
+            <div class="two-col" style="margin-bottom:6px;">
+              <input id="zoneNameInput" class="input" type="text" placeholder="اسم المنطقة (مثال: وسط المدينة)" />
+              <div style="display:flex;gap:5px;">
+                <input id="zoneFeeInput" class="input" type="number" step="0.01" min="0" placeholder="التكلفة" />
+                <button id="addZoneBtn" class="btn btn-outline btn-sm" type="button" style="white-space:nowrap;">+ إضافة</button>
+              </div>
+            </div>
+            <div id="zoneList" class="zone-list"></div>
+          </div>
         </div>
 
         <!-- Quick Product Add / Edit -->
@@ -729,20 +857,20 @@
                 <input id="pCustomUnit" class="input" type="text" placeholder="مثال: 750 غ" />
               </div>
               <div class="field">
-                <label id="pPriceLabel" for="pPrice">سعر العبوة (د.أ) *</label>
-                <input id="pPrice" class="input" type="number" step="0.01" min="0.01" required placeholder="1.50" />
+                <label id="pPriceLabel" for="pPrice">سعر العبوة (ر.س) *</label>
+                <input id="pPrice" class="input" type="number" step="0.01" min="0.01" required placeholder="10.00" />
               </div>
             </div>
 
-            <div id="weightCalcBox" style="display:none;background:var(--soft);border:1px solid #c5ddd0;border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:0.78rem;">
+            <div id="weightCalcBox" style="display:none;background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:7px 9px;margin-bottom:8px;font-size:0.78rem;">
               <div class="two-col">
                 <div>
-                  <label id="pKiloPriceLabel" for="pKiloPrice" style="font-size:0.72rem;font-weight:700;">سعر الكيلو (د.أ)</label>
-                  <input id="pKiloPrice" class="input" type="number" step="0.01" min="0.01" placeholder="6.00" />
+                  <label id="pKiloPriceLabel" for="pKiloPrice" style="font-size:0.72rem;font-weight:700;">سعر الكيلو (ر.س)</label>
+                  <input id="pKiloPrice" class="input" type="number" step="0.01" min="0.01" placeholder="30.00" />
                 </div>
                 <div style="display:flex;flex-direction:column;justify-content:flex-end;">
                   <span style="color:var(--muted);font-size:0.7rem;">السعر المحسوب:</span>
-                  <strong id="calcUnitPriceText" style="color:var(--brand-dark);">0.00 د.أ</strong>
+                  <strong id="calcUnitPriceText" style="color:var(--brand-dark);">0.00 ر.س</strong>
                 </div>
               </div>
             </div>
@@ -772,20 +900,46 @@
         </div>
       </div>
 
-      <!-- Incoming Orders Log -->
+      <!-- Incoming Orders Log with Date & Status Filter -->
       <div class="panel" style="margin-top:12px;">
         <h2 style="margin:0 0 8px;font-size:0.98rem;color:var(--brand-dark);">📋 سجل الطلبات المرسلة</h2>
+
+        <div class="filters-bar">
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;display:block;margin-bottom:2px;">من تاريخ</label>
+            <input id="filterDateFrom" class="input" type="date" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;display:block;margin-bottom:2px;">إلى تاريخ</label>
+            <input id="filterDateTo" class="input" type="date" />
+          </div>
+          <div>
+            <label style="font-size:0.72rem;font-weight:700;display:block;margin-bottom:2px;">الحالة</label>
+            <select id="filterStatus" class="input">
+              <option value="all">كل الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="قيد التجهيز">قيد التجهيز</option>
+              <option value="تم التوصيل">تم التوصيل</option>
+              <option value="ملغي">ملغي</option>
+            </select>
+          </div>
+          <div>
+            <button id="resetFiltersBtn" class="btn btn-outline btn-sm" type="button" style="width:100%;">إعادة ضبط الفلاتر</button>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>الطلب</th>
+                <th>التاريخ</th>
                 <th>العميل</th>
-                <th>الاستلام</th>
+                <th>الدفع / التوصيل</th>
                 <th>الموقع GPS</th>
-                <th>المجموع</th>
-                <th>التوصيل</th>
                 <th>الإجمالي</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody"></tbody>
@@ -798,57 +952,75 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        store: "talabak_consumer_store_v5",
-        products: "talabak_consumer_products_v5",
-        cart: "talabak_consumer_cart_v5",
-        orders: "talabak_consumer_orders_v5",
-        currency: "talabak_consumer_currency_v5"
+        store: "talabak_consumer_store_v6",
+        products: "talabak_consumer_products_v6",
+        cart: "talabak_consumer_cart_v6",
+        orders: "talabak_consumer_orders_v6",
+        customers: "talabak_consumer_customers_v6",
+        currency: "talabak_consumer_currency_v6"
       };
 
       const CURRENCIES = {
-        JOD: { flag: "🇯🇴", symbol: "د.أ", rate: 1.0, decimals: 2 },
-        SAR: { flag: "🇸🇦", symbol: "ر.س", rate: 5.29, decimals: 2 },
-        AED: { flag: "🇦🇪", symbol: "د.إ", rate: 5.18, decimals: 2 },
-        QAR: { flag: "🇶🇦", symbol: "ر.ق", rate: 5.13, decimals: 2 },
-        KWD: { flag: "🇰🇼", symbol: "د.ك", rate: 0.43, decimals: 3 },
-        EGP: { flag: "🇪🇬", symbol: "ج.م", rate: 69.0, decimals: 2 },
-        USD: { flag: "🇺🇸", symbol: "$", rate: 1.41, decimals: 2 }
+        SAR: { flag: "🇸🇦", symbol: "ر.س", rate: 1.0, decimals: 2 },
+        JOD: { flag: "🇯🇴", symbol: "د.أ", rate: 0.19, decimals: 2 },
+        AED: { flag: "🇦🇪", symbol: "د.إ", rate: 0.98, decimals: 2 },
+        QAR: { flag: "🇶🇦", symbol: "ر.ق", rate: 0.97, decimals: 2 },
+        KWD: { flag: "🇰🇼", symbol: "د.ك", rate: 0.082, decimals: 3 },
+        EGP: { flag: "🇪🇬", symbol: "ج.م", rate: 13.0, decimals: 2 },
+        USD: { flag: "🇺🇸", symbol: "$", rate: 0.27, decimals: 2 }
+      };
+
+      const PAYMENT_LABELS = {
+        cash: "الدفع عند الاستلام",
+        cliq_transfer: "تحويل / CliQ",
+        mada_card: "بطاقة مدى / فيزا",
+        apple_pay: "Apple Pay"
       };
 
       const DEFAULT_STORE = {
         name: "طلبك عندك",
-        logo: "🛍️",
+        logoDataUrl: "",
+        themeColor: "#1f5c3e",
         tagline: "اطلب منتجاتك بسهولة وتصلك لباب بيتك",
-        whatsapp: "962786645862",
-        deliveryFee: 2.00,
-        deliveryLabel: "توصيل لباب البيت"
+        whatsapp: "966500000000",
+        carrier: "مندوب المتجر",
+        deliveryFee: 15.00,
+        deliveryLabel: "توصيل لباب البيت",
+        zones: [
+          { id: "z-1", name: "داخل المدينة (افتراضي)", fee: 15.00 },
+          { id: "z-2", name: "الأحياء البعيدة / الأطراف", fee: 25.00 }
+        ]
       };
 
       const DEFAULT_PRODUCTS = [
-        { id: "p-1", name: "قهوة تركية وسط", category: "قهوة", packs: [{ label: "100 غ", price: 1.00 }, { label: "250 غ", price: 2.50 }, { label: "500 غ", price: 5.00 }] },
-        { id: "p-2", name: "كمون حب / مطحون", category: "بهارات", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }, { label: "500 غ", price: 3.60 }] },
-        { id: "p-3", name: "هيل حب أخضر", category: "بهارات", packs: [{ label: "100 غ", price: 2.60 }, { label: "250 غ", price: 6.20 }] },
-        { id: "p-4", name: "زعتر بلدي", category: "خلطات وأعشاب", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }, { label: "1 كغ", price: 5.40 }] },
-        { id: "p-5", name: "زيت زيتون بكر", category: "زيوت طبيعية", packs: [{ label: "500 مل", price: 4.50 }, { label: "1 لتر", price: 8.50 }] },
-        { id: "p-6", name: "عسل سدر طبيعي", category: "عسل", packs: [{ label: "250 غ", price: 8.50 }, { label: "500 غ", price: 16.00 }] }
+        { id: "p-1", name: "قهوة تركية وسط", category: "قهوة", packs: [{ label: "250 غ", price: 14.00 }, { label: "500 غ", price: 26.00 }] },
+        { id: "p-2", name: "كمون حب / مطحون", category: "بهارات", packs: [{ label: "250 غ", price: 10.00 }, { label: "500 غ", price: 18.00 }] },
+        { id: "p-3", name: "هيل حب أخضر", category: "بهارات", packs: [{ label: "100 غ", price: 15.00 }, { label: "250 غ", price: 35.00 }] },
+        { id: "p-4", name: "زعتر بلدي", category: "خلطات وأعشاب", packs: [{ label: "250 غ", price: 9.00 }, { label: "1 كغ", price: 32.00 }] },
+        { id: "p-5", name: "زيت زيتون بكر", category: "زيوت طبيعية", packs: [{ label: "500 مل", price: 25.00 }, { label: "1 لتر", price: 46.00 }] },
+        { id: "p-6", name: "عسل سدر طبيعي", category: "عسل", packs: [{ label: "250 غ", price: 45.00 }, { label: "500 غ", price: 85.00 }] }
       ];
 
       function readLS(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (_) { return fb; } }
       function writeLS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 
       const state = {
-        store: readLS(STORAGE_KEYS.store, DEFAULT_STORE),
+        store: Object.assign({}, DEFAULT_STORE, readLS(STORAGE_KEYS.store, DEFAULT_STORE)),
         products: readLS(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
         cart: readLS(STORAGE_KEYS.cart, []),
         orders: readLS(STORAGE_KEYS.orders, []),
-        currency: readLS(STORAGE_KEYS.currency, "JOD"),
+        customers: readLS(STORAGE_KEYS.customers, {}),
+        currency: readLS(STORAGE_KEYS.currency, "SAR"),
         pickupType: "",
+        selectedZoneId: "",
+        paymentMethod: "cash",
         category: "الكل",
         search: "",
         vendorSearch: "",
         selectedPack: {},
         addMode: "pack",
-        editingProductId: null
+        editingProductId: null,
+        orderFilter: { from: "", to: "", status: "all" }
       };
 
       const toastEl = document.getElementById("toast");
@@ -860,10 +1032,81 @@
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
       }
 
-      function cur() { return CURRENCIES[state.currency] || CURRENCIES.JOD; }
-      function fmt(jod) { const c = cur(); return `${(Number(jod || 0) * c.rate).toFixed(c.decimals)} ${c.symbol}`; }
-      function toLocal(jod) { const c = cur(); return Number((Number(jod || 0) * c.rate).toFixed(c.decimals)); }
-      function toJod(local) { const c = cur(); return Number(local || 0) / c.rate; }
+      function hexToRgb(hex) {
+        const clean = (hex || "#1f5c3e").replace("#", "");
+        const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function darkenHex(hex, factor = 0.72) {
+        const { r, g, b } = hexToRgb(hex);
+        const d = v => Math.max(0, Math.min(255, Math.round(v * factor)));
+        return `rgb(${d(r)}, ${d(g)}, ${d(b)})`;
+      }
+
+      function applyThemeColor(hex) {
+        const color = hex || "#1f5c3e";
+        const { r, g, b } = hexToRgb(color);
+        const root = document.documentElement.style;
+        root.setProperty("--brand", color);
+        root.setProperty("--brand-dark", darkenHex(color, 0.72));
+        root.setProperty("--soft", `rgba(${r}, ${g}, ${b}, 0.10)`);
+        root.setProperty("--border", `rgba(${r}, ${g}, ${b}, 0.22)`);
+        document.getElementById("vThemeColor").value = color;
+        const preset = document.getElementById("vThemePreset");
+        if (Array.from(preset.options).some(o => o.value.toLowerCase() === color.toLowerCase())) {
+          preset.value = color.toLowerCase();
+        }
+      }
+
+      function cur() { return CURRENCIES[state.currency] || CURRENCIES.SAR; }
+      function fmt(baseSar) { const c = cur(); return `${(Number(baseSar || 0) * c.rate).toFixed(c.decimals)} ${c.symbol}`; }
+      function toLocal(baseSar) { const c = cur(); return Number((Number(baseSar || 0) * c.rate).toFixed(c.decimals)); }
+      function toBase(local) { const c = cur(); return Number(local || 0) / c.rate; }
+
+      function renderLogoDisplays() {
+        const logoHeader = document.getElementById("storeLogoDisplay");
+        const logoPreview = document.getElementById("logoPreviewBox");
+        if (state.store.logoDataUrl) {
+          const imgHtml = `<img src="${state.store.logoDataUrl}" alt="شعار المتجر" />`;
+          logoHeader.innerHTML = imgHtml;
+          logoPreview.innerHTML = imgHtml;
+        } else {
+          logoHeader.textContent = "🛍️";
+          logoPreview.textContent = "🛍️";
+        }
+      }
+
+      function renderZonesUI() {
+        const zones = state.store.zones || [];
+        const sel = document.getElementById("deliveryZoneSelect");
+        sel.innerHTML = `<option value="">— التوصيل الثابت (${fmt(state.store.deliveryFee)}) —</option>` +
+          zones.map(z => `<option value="${z.id}">${z.name} (${fmt(z.fee)})</option>`).join("");
+        if (state.selectedZoneId && zones.some(z => z.id === state.selectedZoneId)) {
+          sel.value = state.selectedZoneId;
+        }
+
+        const list = document.getElementById("zoneList");
+        if (!zones.length) {
+          list.innerHTML = `<div style="font-size:0.74rem;color:var(--muted);">لا توجد مناطق إضافية؛ سيتم استخدام التكلفة الثابتة.</div>`;
+          return;
+        }
+        list.innerHTML = zones.map(z => `
+          <div class="zone-item">
+            <span><strong>${z.name}</strong> · ${fmt(z.fee)}</span>
+            <button type="button" class="btn btn-danger btn-sm" data-zdel="${z.id}">حذف</button>
+          </div>
+        `).join("");
+        list.querySelectorAll("[data-zdel]").forEach(btn => {
+          btn.onclick = () => {
+            state.store.zones = (state.store.zones || []).filter(x => x.id !== btn.dataset.zdel);
+            if (state.selectedZoneId === btn.dataset.zdel) state.selectedZoneId = "";
+            writeLS(STORAGE_KEYS.store, state.store);
+            renderZonesUI();
+            renderCart();
+          };
+        });
+      }
 
       function updateCurrencyLabels() {
         const c = cur();
@@ -872,22 +1115,62 @@
         document.getElementById("vDeliveryFee").value = toLocal(state.store.deliveryFee || 0).toFixed(c.decimals);
         document.getElementById("pKiloPriceLabel").textContent = `سعر الكيلو (${c.symbol})`;
         updateUnitUI();
+        renderZonesUI();
       }
 
       function applyStoreBranding() {
         document.title = state.store.name + " · طلب أونلاين";
         document.getElementById("storeNameDisplay").textContent = state.store.name;
-        document.getElementById("storeLogoDisplay").textContent = state.store.logo || "🛍️";
         document.getElementById("storeTaglineDisplay").textContent = state.store.tagline || "";
-        document.getElementById("lockStoreName").textContent = state.store.name;
 
         document.getElementById("vStoreName").value = state.store.name;
-        document.getElementById("vStoreLogo").value = state.store.logo || "🛍️";
         document.getElementById("vStoreTagline").value = state.store.tagline || "";
         document.getElementById("vStorePhone").value = state.store.whatsapp || "";
+        document.getElementById("vDeliveryCarrier").value = state.store.carrier || "";
         document.getElementById("vDeliveryLabel").value = state.store.deliveryLabel || "";
+
+        applyThemeColor(state.store.themeColor);
+        renderLogoDisplays();
         updateCurrencyLabels();
       }
+
+      // Logo image upload + resize to 256x256
+      document.getElementById("logoFileInput").onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext("2d");
+            const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+            state.store.logoDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            writeLS(STORAGE_KEYS.store, state.store);
+            renderLogoDisplays();
+            toast("تم تحديث شعار المتجر بنجاح ✅");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById("removeLogoBtn").onclick = () => {
+        state.store.logoDataUrl = "";
+        document.getElementById("logoFileInput").value = "";
+        writeLS(STORAGE_KEYS.store, state.store);
+        renderLogoDisplays();
+        toast("تمت إزالة صورة الشعار");
+      };
+
+      // Theme color sync
+      document.getElementById("vThemeColor").oninput = e => applyThemeColor(e.target.value);
+      document.getElementById("vThemePreset").onchange = e => applyThemeColor(e.target.value);
 
       // Currency Picker
       const currencySelect = document.getElementById("currencySelect");
@@ -897,7 +1180,6 @@
         writeLS(STORAGE_KEYS.currency, state.currency);
         updateCurrencyLabels();
         renderShopGrid(); renderCart(); renderVendorCards(); renderOrders();
-        toast(`تم تحويل العرض والتوصيل إلى عملة ${cur().symbol}`);
       };
 
       // Tabs
@@ -907,7 +1189,7 @@
           document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
           btn.classList.add("active");
           document.getElementById("view-" + btn.dataset.tab).classList.add("active");
-          if (btn.dataset.tab === "vendor") { renderVendorCards(); renderOrders(); }
+          if (btn.dataset.tab === "vendor") { renderVendorCards(); renderOrders(); renderZonesUI(); }
         };
       });
 
@@ -932,22 +1214,39 @@
         );
       };
 
-      // Store Settings Save (Delivery fee saved using selected currency converted to base JOD)
+      // Store Settings Save
       document.getElementById("storeSettingsForm").onsubmit = e => {
         e.preventDefault();
         const feeLocal = Math.max(0, Number(document.getElementById("vDeliveryFee").value) || 0);
-        state.store = {
-          name: document.getElementById("vStoreName").value.trim() || "طلبك عندك",
-          logo: document.getElementById("vStoreLogo").value.trim() || "🛍️",
-          tagline: document.getElementById("vStoreTagline").value.trim(),
-          whatsapp: document.getElementById("vStorePhone").value.replace(/\D/g, "") || "962786645862",
-          deliveryFee: toJod(feeLocal),
-          deliveryLabel: document.getElementById("vDeliveryLabel").value.trim() || "توصيل لباب البيت"
-        };
+        state.store.name = document.getElementById("vStoreName").value.trim() || "طلبك عندك";
+        state.store.themeColor = document.getElementById("vThemeColor").value || "#1f5c3e";
+        state.store.tagline = document.getElementById("vStoreTagline").value.trim();
+        state.store.whatsapp = document.getElementById("vStorePhone").value.replace(/\D/g, "") || "966500000000";
+        state.store.carrier = document.getElementById("vDeliveryCarrier").value.trim() || "مندوب المتجر";
+        state.store.deliveryFee = toBase(feeLocal);
+        state.store.deliveryLabel = document.getElementById("vDeliveryLabel").value.trim() || "توصيل لباب البيت";
         writeLS(STORAGE_KEYS.store, state.store);
         applyStoreBranding();
         renderCart();
-        toast("تم حفظ هوية المتجر وتكلفة التوصيل ✅");
+        toast("تم حفظ إعدادات المتجر واللون والتوصيل ✅");
+      };
+
+      // Add Zone
+      document.getElementById("addZoneBtn").onclick = () => {
+        const name = document.getElementById("zoneNameInput").value.trim();
+        const feeLocal = Number(document.getElementById("zoneFeeInput").value);
+        if (!name || isNaN(feeLocal) || feeLocal < 0) {
+          toast("أدخل اسم المنطقة وتكلفة صحيحة.");
+          return;
+        }
+        state.store.zones = state.store.zones || [];
+        state.store.zones.push({ id: "z-" + Date.now(), name, fee: toBase(feeLocal) });
+        writeLS(STORAGE_KEYS.store, state.store);
+        document.getElementById("zoneNameInput").value = "";
+        document.getElementById("zoneFeeInput").value = "";
+        renderZonesUI();
+        renderCart();
+        toast("تمت إضافة منطقة التوصيل ✅");
       };
 
       // Shop Categories & Grid
@@ -1011,12 +1310,19 @@
         });
       }
 
+      function getSelectedDeliveryFee() {
+        if (!state.cart.length || state.pickupType !== "delivery") return 0;
+        const zone = (state.store.zones || []).find(z => z.id === state.selectedZoneId);
+        return zone ? Number(zone.fee || 0) : Number(state.store.deliveryFee || 0);
+      }
+
       function getTotals() {
+        const distinctItems = state.cart.length;
         const count = state.cart.reduce((s, c) => s + c.qty, 0);
         const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-        const delivery = (state.cart.length && state.pickupType === "delivery") ? Number(state.store.deliveryFee || 0) : 0;
+        const delivery = getSelectedDeliveryFee();
         const total = subtotal + delivery;
-        return { count, subtotal, delivery, total };
+        return { distinctItems, count, subtotal, delivery, total };
       }
 
       function renderCart() {
@@ -1025,7 +1331,8 @@
         if (state.pickupType === "delivery") {
           note.classList.add("show");
           addrWrap.style.display = "block";
-          document.getElementById("lockDeliveryFee").textContent = `${state.store.deliveryLabel} · ${fmt(state.store.deliveryFee)}`;
+          document.getElementById("lockCarrierName").textContent = state.store.carrier || "مندوب المتجر";
+          document.getElementById("lockDeliveryFee").textContent = `${state.store.deliveryLabel} · ${fmt(getSelectedDeliveryFee())}`;
         } else {
           note.classList.remove("show");
           addrWrap.style.display = "none";
@@ -1062,6 +1369,8 @@
         }
 
         const t = getTotals();
+        document.getElementById("cartHeaderCount").textContent = t.distinctItems;
+        document.getElementById("sumQtyItems").textContent = `${t.distinctItems} منتج`;
         document.getElementById("sumCount").textContent = t.count;
         document.getElementById("sumSubtotal").textContent = fmt(t.subtotal);
         document.getElementById("sumDelivery").textContent = fmt(t.delivery);
@@ -1070,13 +1379,43 @@
         document.getElementById("mBarTotal").textContent = fmt(t.total);
       }
 
-      document.getElementById("shopSearch").oninput = e => { state.search = e.target.value; renderShopGrid(); };
-      document.getElementById("pickupLocation").onchange = e => { state.pickupType = e.target.value; renderCart(); };
-      document.getElementById("clearCartBtn").onclick = () => {
-        state.cart = []; writeLS(STORAGE_KEYS.cart, state.cart); renderCart();
+      // Autofill returning customer info by phone
+      const custPhoneEl = document.getElementById("custPhone");
+      custPhoneEl.onblur = () => {
+        const key = custPhoneEl.value.replace(/\D/g, "");
+        if (key && state.customers[key]) {
+          const prev = state.customers[key];
+          if (!document.getElementById("custName").value) document.getElementById("custName").value = prev.name || "";
+          if (!document.getElementById("custGps").value) document.getElementById("custGps").value = prev.gps || "";
+          if (!document.getElementById("custAddress").value) document.getElementById("custAddress").value = prev.address || "";
+          toast("تم استرجاع بياناتك السابقة تلقائياً");
+        }
       };
 
-      // Place Order via WhatsApp (Mandatory GPS validation)
+      document.getElementById("shopSearch").oninput = e => { state.search = e.target.value; renderShopGrid(); };
+      document.getElementById("pickupLocation").onchange = e => { state.pickupType = e.target.value; renderCart(); };
+      document.getElementById("deliveryZoneSelect").onchange = e => { state.selectedZoneId = e.target.value; renderCart(); };
+      document.getElementById("paymentMethod").onchange = e => { state.paymentMethod = e.target.value; };
+
+      function resetCartAndOrderForm(msg) {
+        state.cart = [];
+        state.pickupType = "";
+        state.selectedZoneId = "";
+        document.getElementById("pickupLocation").value = "";
+        document.getElementById("deliveryZoneSelect").value = "";
+        writeLS(STORAGE_KEYS.cart, state.cart);
+        renderCart();
+        if (msg) toast(msg);
+      }
+
+      document.getElementById("clearCartBtn").onclick = () => resetCartAndOrderForm("تم إفراغ السلة");
+      document.getElementById("cancelOrderBtn").onclick = () => {
+        document.getElementById("custGps").value = "";
+        document.getElementById("custAddress").value = "";
+        resetCartAndOrderForm("تم إلغاء الطلب الحالي");
+      };
+
+      // Place Order via WhatsApp
       document.getElementById("placeOrderBtn").onclick = () => {
         if (!state.cart.length) { toast("أضف منتجاً إلى السلة أولاً."); return; }
         if (!state.pickupType) { toast("يرجى اختيار مكان الاستلام."); return; }
@@ -1084,19 +1423,36 @@
         const phone = document.getElementById("custPhone").value.trim();
         const gps = document.getElementById("custGps").value.trim();
         const address = document.getElementById("custAddress").value.trim();
+        const payment = document.getElementById("paymentMethod").value;
 
         if (!name || !phone) { toast("يرجى إدخال اسمك ورقم هاتفك."); return; }
         if (!gps || !/^https?:\/\//i.test(gps)) {
-          toast("رابط الموقع الجغرافي (GPS) إجباري، اضغط «تحديد موقعي» أو الصق رابط الخريطة.");
+          toast("رابط الموقع الجغرافي (GPS) إجباري.");
           document.getElementById("custGps").focus();
           return;
         }
 
+        // Save returning customer profile
+        const phoneKey = phone.replace(/\D/g, "");
+        if (phoneKey) {
+          state.customers[phoneKey] = { name, phone, gps, address };
+          writeLS(STORAGE_KEYS.customers, state.customers);
+        }
+
+        const zone = (state.store.zones || []).find(z => z.id === state.selectedZoneId);
         const t = getTotals();
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0, 10);
+
         const order = {
           id: "ORD-" + String(Date.now()).slice(-6),
-          createdAt: Date.now(),
+          createdAt: now.getTime(),
+          dateStr,
+          status: "جديد",
           name, phone, gps, address,
+          paymentLabel: PAYMENT_LABELS[payment] || payment,
+          carrier: state.store.carrier || "مندوب المتجر",
+          zoneName: zone ? zone.name : "افتراضي",
           pickupLabel: state.pickupType === "delivery" ? state.store.deliveryLabel : "استلام من المتجر",
           subtotal: t.subtotal,
           delivery: t.delivery,
@@ -1111,28 +1467,28 @@
           `طلب جديد من متجر: ${state.store.name}`,
           `رقم الطلب: #${order.id}`,
           `العميل: ${order.name} (${order.phone})`,
-          `الاستلام: ${order.pickupLabel}`,
+          `الاستلام: ${order.pickupLabel} (${order.carrier})`,
+          ...(state.pickupType === "delivery" ? [`المنطقة: ${order.zoneName}`] : []),
+          `الدفع: ${order.paymentLabel}`,
           `الموقع (GPS): ${order.gps}`,
           ...(order.address ? [`تفاصيل العنوان: ${order.address}`] : []),
           "---",
           ...order.items.map(i => `• ${i.name} (${i.packLabel}) × ${i.qty} = ${fmt(i.price * i.qty)}`),
           "---",
+          `عدد المنتجات: ${t.distinctItems}`,
           `مجموع المنتجات: ${fmt(order.subtotal)}`,
           `تكلفة التوصيل: ${fmt(order.delivery)}`,
           `الإجمالي المطلوب: ${fmt(order.total)}`
         ].join("\n");
 
-        const targetPhone = (state.store.whatsapp || "962786645862").replace(/\D/g, "");
+        const targetPhone = (state.store.whatsapp || "966500000000").replace(/\D/g, "");
         window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
 
-        state.cart = [];
-        writeLS(STORAGE_KEYS.cart, state.cart);
-        renderCart();
+        resetCartAndOrderForm("تم تجهيز الطلب وحفظ بيانات العميل ✅");
         renderOrders();
-        toast("تم تجهيز الطلب وإرساله عبر واتساب ✅");
       };
 
-      // Vendor Add / Edit Product (Pack / Weight)
+      // Vendor Add / Edit Product
       const unitSelect = document.getElementById("pUnitSelect");
       const customUnitWrap = document.getElementById("customUnitWrap");
       const customUnitInput = document.getElementById("pCustomUnit");
@@ -1166,19 +1522,8 @@
       }
 
       document.getElementById("cancelEditBtn").onclick = exitEditMode;
-
-      document.getElementById("modePackBtn").onclick = () => {
-        state.addMode = "pack";
-        document.getElementById("modePackBtn").classList.add("active");
-        document.getElementById("modeWeightBtn").classList.remove("active");
-        updateUnitUI();
-      };
-      document.getElementById("modeWeightBtn").onclick = () => {
-        state.addMode = "weight";
-        document.getElementById("modeWeightBtn").classList.add("active");
-        document.getElementById("modePackBtn").classList.remove("active");
-        updateUnitUI();
-      };
+      document.getElementById("modePackBtn").onclick = () => { state.addMode = "pack"; document.getElementById("modePackBtn").classList.add("active"); document.getElementById("modeWeightBtn").classList.remove("active"); updateUnitUI(); };
+      document.getElementById("modeWeightBtn").onclick = () => { state.addMode = "weight"; document.getElementById("modeWeightBtn").classList.add("active"); document.getElementById("modePackBtn").classList.remove("active"); updateUnitUI(); };
       unitSelect.onchange = updateUnitUI;
       kiloPriceInput.oninput = updateUnitUI;
 
@@ -1187,9 +1532,8 @@
         const name = document.getElementById("pName").value.trim();
         const category = document.getElementById("pCategory").value.trim();
         const label = unitSelect.value === "مخصص" ? (customUnitInput.value.trim() || "وحدة") : unitSelect.value;
-        const priceLocal = Number(priceInput.value);
-        if (!name || !category || !priceLocal) return;
-        const priceJod = toJod(priceLocal);
+        const priceBase = toBase(Number(priceInput.value));
+        if (!name || !category || !priceBase) return;
 
         if (state.editingProductId) {
           const target = state.products.find(p => p.id === state.editingProductId);
@@ -1197,8 +1541,7 @@
             target.name = name;
             target.category = category;
             const pk = target.packs.find(x => x.label === label);
-            if (pk) pk.price = priceJod;
-            else target.packs.push({ label, price: priceJod });
+            if (pk) pk.price = priceBase; else target.packs.push({ label, price: priceBase });
           }
           toast("تم حفظ تعديلات الصنف ✅");
           exitEditMode();
@@ -1206,16 +1549,15 @@
           const existing = state.products.find(p => p.name === name);
           if (existing) {
             const pk = existing.packs.find(x => x.label === label);
-            if (pk) pk.price = priceJod; else existing.packs.push({ label, price: priceJod });
+            if (pk) pk.price = priceBase; else existing.packs.push({ label, price: priceBase });
           } else {
-            state.products.unshift({ id: "prd-" + Date.now(), name, category, packs: [{ label, price: priceJod }] });
+            state.products.unshift({ id: "prd-" + Date.now(), name, category, packs: [{ label, price: priceBase }] });
           }
           e.target.reset();
           kiloPriceInput.value = "";
           updateUnitUI();
           toast("تمت إضافة الصنف للمتجر");
         }
-
         writeLS(STORAGE_KEYS.products, state.products);
         renderCategories(); renderShopGrid(); renderVendorCards();
       };
@@ -1228,12 +1570,8 @@
         document.getElementById("pCategory").value = p.category;
         const firstPack = p.packs[0] || { label: "عبوة", price: 0 };
         const matchedOpt = Array.from(unitSelect.options).find(o => o.value === firstPack.label);
-        if (matchedOpt) {
-          unitSelect.value = firstPack.label;
-        } else {
-          unitSelect.value = "مخصص";
-          customUnitInput.value = firstPack.label;
-        }
+        if (matchedOpt) unitSelect.value = firstPack.label;
+        else { unitSelect.value = "مخصص"; customUnitInput.value = firstPack.label; }
         updateUnitUI();
         priceInput.value = toLocal(firstPack.price).toFixed(cur().decimals);
         document.getElementById("editBanner").classList.add("show");
@@ -1245,12 +1583,7 @@
       function duplicateProduct(id) {
         const p = state.products.find(x => x.id === id);
         if (!p) return;
-        const copy = {
-          id: "prd-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-          name: p.name + " (نسخة)",
-          category: p.category,
-          packs: p.packs.map(pk => ({ label: pk.label, price: Number(pk.price) }))
-        };
+        const copy = { id: "prd-" + Date.now() + "-" + Math.floor(Math.random() * 1000), name: p.name + " (نسخة)", category: p.category, packs: p.packs.map(pk => ({ ...pk })) };
         const idx = state.products.findIndex(x => x.id === id);
         state.products.splice(idx + 1, 0, copy);
         writeLS(STORAGE_KEYS.products, state.products);
@@ -1292,127 +1625,131 @@
       document.getElementById("vendorSearch").oninput = e => { state.vendorSearch = e.target.value; renderVendorCards(); };
 
       // CSV Export / Template / Import
-      function csvEscape(v) {
-        const s = String(v ?? "");
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-      }
-
+      function csvEscape(v) { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
       function downloadFile(filename, content, mime) {
         const blob = new Blob(["\uFEFF" + content], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
         URL.revokeObjectURL(url);
       }
 
       document.getElementById("exportCsvBtn").onclick = () => {
         const rows = ["name,category,pack,price"];
-        state.products.forEach(p => {
-          p.packs.forEach(pk => {
-            rows.push([csvEscape(p.name), csvEscape(p.category), csvEscape(pk.label), Number(pk.price).toFixed(2)].join(","));
-          });
-        });
+        state.products.forEach(p => p.packs.forEach(pk => rows.push([csvEscape(p.name), csvEscape(p.category), csvEscape(pk.label), Number(pk.price).toFixed(2)].join(","))));
         downloadFile("products-export.csv", rows.join("\n"), "text/csv;charset=utf-8;");
         toast("تم تصدير ملف CSV بنجاح 📤");
       };
 
       document.getElementById("downloadCsvTemplateBtn").onclick = () => {
-        const sample = [
-          "name,category,pack,price",
-          "زعتر بلدي,خلطات وأعشاب,250 غ,1.50",
-          "زعتر بلدي,خلطات وأعشاب,500 غ,2.85",
-          "شاي سيلاني,مشروبات,1 كغ,6.00"
-        ].join("\n");
-        downloadFile("products-template.csv", sample, "text/csv;charset=utf-8;");
-        toast("تم تحميل نموذج CSV");
+        downloadFile("products-template.csv", ["name,category,pack,price", "زعتر بلدي,خلطات وأعشاب,250 غ,12.00", "شاي سيلاني,مشروبات,1 كغ,30.00"].join("\n"), "text/csv;charset=utf-8;");
       };
 
       function parseCsvLine(line) {
-        const out = [];
-        let cur = "";
-        let inQuotes = false;
+        const out = []; let cur = ""; let q = false;
         for (let i = 0; i < line.length; i++) {
           const ch = line[i];
-          if (ch === '"') {
-            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-            else { inQuotes = !inQuotes; }
-          } else if (ch === "," && !inQuotes) {
-            out.push(cur); cur = "";
-          } else {
-            cur += ch;
-          }
+          if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+          else if (ch === "," && !q) { out.push(cur); cur = ""; }
+          else cur += ch;
         }
-        out.push(cur);
-        return out.map(s => s.trim());
+        out.push(cur); return out.map(s => s.trim());
       }
 
       document.getElementById("importCsvInput").onchange = e => {
-        const file = e.target.files[0];
-        if (!file) return;
+        const file = e.target.files[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = ev => {
-          const text = String(ev.target.result || "").replace(/^\uFEFF/, "");
-          const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-          if (lines.length < 2) { toast("ملف CSV فارغ أو غير صالح."); return; }
-
+          const lines = String(ev.target.result || "").replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
+          if (lines.length < 2) { toast("ملف CSV فارغ."); return; }
           const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
-          const idxName = headers.indexOf("name");
-          const idxCat = headers.indexOf("category");
-          const idxPack = headers.indexOf("pack");
-          const idxPrice = headers.indexOf("price");
-          if (idxName === -1 || idxPrice === -1) {
-            toast("يجب أن يحتوي الملف على عمودي name و price على الأقل.");
-            return;
-          }
-
+          const iN = headers.indexOf("name"), iC = headers.indexOf("category"), iP = headers.indexOf("pack"), iPr = headers.indexOf("price");
+          if (iN === -1 || iPr === -1) { toast("يجب وجود عمودي name و price."); return; }
           let added = 0;
           for (let i = 1; i < lines.length; i++) {
             const cols = parseCsvLine(lines[i]);
-            const name = cols[idxName];
-            const category = (idxCat !== -1 && cols[idxCat]) ? cols[idxCat] : "عام";
-            const pack = (idxPack !== -1 && cols[idxPack]) ? cols[idxPack] : "عبوة";
-            const price = parseFloat(cols[idxPrice]);
+            const name = cols[iN], category = (iC !== -1 && cols[iC]) || "عام", pack = (iP !== -1 && cols[iP]) || "عبوة", price = parseFloat(cols[iPr]);
             if (!name || isNaN(price) || price <= 0) continue;
-
             const existing = state.products.find(p => p.name === name);
-            if (existing) {
-              const pk = existing.packs.find(x => x.label === pack);
-              if (pk) pk.price = price; else existing.packs.push({ label: pack, price });
-            } else {
-              state.products.push({ id: "prd-" + Date.now() + "-" + i, name, category, packs: [{ label: pack, price }] });
-            }
+            if (existing) { const pk = existing.packs.find(x => x.label === pack); if (pk) pk.price = price; else existing.packs.push({ label: pack, price }); }
+            else state.products.push({ id: "prd-" + Date.now() + "-" + i, name, category, packs: [{ label: pack, price }] });
             added++;
           }
-
           writeLS(STORAGE_KEYS.products, state.products);
           renderCategories(); renderShopGrid(); renderVendorCards();
-          toast(`تم استيراد ${added} سطر من ملف CSV بنجاح ✅`);
-          e.target.value = "";
+          toast(`تم استيراد ${added} سطر ✅`); e.target.value = "";
         };
         reader.readAsText(file, "UTF-8");
       };
 
+      // Orders Filter & Render
+      document.getElementById("filterDateFrom").onchange = e => { state.orderFilter.from = e.target.value; renderOrders(); };
+      document.getElementById("filterDateTo").onchange = e => { state.orderFilter.to = e.target.value; renderOrders(); };
+      document.getElementById("filterStatus").onchange = e => { state.orderFilter.status = e.target.value; renderOrders(); };
+      document.getElementById("resetFiltersBtn").onclick = () => {
+        state.orderFilter = { from: "", to: "", status: "all" };
+        document.getElementById("filterDateFrom").value = "";
+        document.getElementById("filterDateTo").value = "";
+        document.getElementById("filterStatus").value = "all";
+        renderOrders();
+      };
+
       function renderOrders() {
         const tbody = document.getElementById("ordersTableBody");
-        if (!state.orders.length) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">لا توجد طلبات بعد.</td></tr>`;
+        const { from, to, status } = state.orderFilter;
+        const filtered = state.orders.filter(o => {
+          const d = o.dateStr || new Date(o.createdAt || Date.now()).toISOString().slice(0, 10);
+          if (from && d < from) return false;
+          if (to && d > to) return false;
+          if (status !== "all" && (o.status || "جديد") !== status) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">لا توجد طلبات مطابقة للفلتر.</td></tr>`;
           return;
         }
-        tbody.innerHTML = state.orders.map(o => `
-          <tr>
-            <td><strong>${o.id}</strong></td>
-            <td>${o.name}</td>
-            <td>${o.pickupLabel}</td>
-            <td>${o.gps ? `<a href="${o.gps}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;">فتح الخريطة</a>` : "—"}</td>
-            <td>${fmt(o.subtotal)}</td>
-            <td>${fmt(o.delivery)}</td>
-            <td><strong>${fmt(o.total)}</strong></td>
-          </tr>
-        `).join("");
+
+        tbody.innerHTML = filtered.map(o => {
+          const st = o.status || "جديد";
+          const d = o.dateStr || new Date(o.createdAt || Date.now()).toISOString().slice(0, 10);
+          return `
+            <tr>
+              <td><strong>${o.id}</strong></td>
+              <td>${d}</td>
+              <td>${o.name}<br><span style="color:var(--muted);font-size:0.7rem;">${o.phone}</span></td>
+              <td>${o.paymentLabel || "—"}<br><span style="color:var(--muted);font-size:0.7rem;">${o.carrier || ""} · ${o.pickupLabel}</span></td>
+              <td>${o.gps ? `<a href="${o.gps}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:700;">فتح الخريطة</a>` : "—"}</td>
+              <td><strong>${fmt(o.total)}</strong></td>
+              <td>
+                <select class="status-select" data-ostatus="${o.id}">
+                  <option value="جديد" ${st === "جديد" ? "selected" : ""}>جديد</option>
+                  <option value="قيد التجهيز" ${st === "قيد التجهيز" ? "selected" : ""}>قيد التجهيز</option>
+                  <option value="تم التوصيل" ${st === "تم التوصيل" ? "selected" : ""}>تم التوصيل</option>
+                  <option value="ملغي" ${st === "ملغي" ? "selected" : ""}>ملغي</option>
+                </select>
+              </td>
+              <td><button type="button" class="btn btn-danger btn-sm" data-odel="${o.id}">حذف</button></td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-ostatus]").forEach(sel => {
+          sel.onchange = () => {
+            const ord = state.orders.find(x => x.id === sel.dataset.ostatus);
+            if (ord) { ord.status = sel.value; writeLS(STORAGE_KEYS.orders, state.orders); toast("تم تحديث حالة الطلب"); }
+          };
+        });
+
+        tbody.querySelectorAll("[data-odel]").forEach(btn => {
+          btn.onclick = () => {
+            state.orders = state.orders.filter(x => x.id !== btn.dataset.odel);
+            writeLS(STORAGE_KEYS.orders, state.orders);
+            renderOrders();
+            toast("تم حذف الطلب من السجل");
+          };
+        });
       }
 
       applyStoreBranding();
