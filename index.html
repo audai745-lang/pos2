@@ -804,9 +804,10 @@
             <h3 style="margin:0 0 6px;font-size:0.9rem;color:var(--brand-dark);">🗺️ تكلفة التوصيل المتغيرة حسب المنطقة</h3>
             <div class="two-col" style="margin-bottom:6px;">
               <input id="zoneNameInput" class="input" type="text" placeholder="اسم المنطقة (مثال: وسط المدينة)" />
-              <div style="display:flex;gap:5px;">
-                <input id="zoneFeeInput" class="input" type="number" step="0.01" min="0" placeholder="التكلفة" />
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <input id="zoneFeeInput" class="input" type="number" step="0.01" min="0" placeholder="التكلفة" style="flex:1;min-width:72px;" />
                 <button id="addZoneBtn" class="btn btn-outline btn-sm" type="button" style="white-space:nowrap;">+ إضافة</button>
+                <button id="cancelZoneEditBtn" class="btn btn-outline btn-sm" type="button" style="display:none;white-space:nowrap;">إلغاء</button>
               </div>
             </div>
             <div id="zoneList" class="zone-list"></div>
@@ -1020,6 +1021,7 @@
         selectedPack: {},
         addMode: "pack",
         editingProductId: null,
+        editingZoneId: null,
         orderFilter: { from: "", to: "", status: "all" }
       };
 
@@ -1094,11 +1096,45 @@
         list.innerHTML = zones.map(z => `
           <div class="zone-item">
             <span><strong>${z.name}</strong> · ${fmt(z.fee)}</span>
-            <button type="button" class="btn btn-danger btn-sm" data-zdel="${z.id}">حذف</button>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              <button type="button" class="btn btn-outline btn-sm" data-zedit="${z.id}">تعديل</button>
+              <button type="button" class="btn btn-outline btn-sm" data-zdup="${z.id}">تكرار</button>
+              <button type="button" class="btn btn-danger btn-sm" data-zdel="${z.id}">حذف</button>
+            </div>
           </div>
         `).join("");
+
+        list.querySelectorAll("[data-zedit]").forEach(btn => {
+          btn.onclick = () => {
+            const z = (state.store.zones || []).find(x => x.id === btn.dataset.zedit);
+            if (!z) return;
+            state.editingZoneId = z.id;
+            document.getElementById("zoneNameInput").value = z.name;
+            document.getElementById("zoneFeeInput").value = toLocal(z.fee).toFixed(cur().decimals);
+            document.getElementById("addZoneBtn").textContent = "حفظ التعديل";
+            document.getElementById("cancelZoneEditBtn").style.display = "inline-flex";
+            document.getElementById("zoneNameInput").focus();
+          };
+        });
+
+        list.querySelectorAll("[data-zdup]").forEach(btn => {
+          btn.onclick = () => {
+            const zonesArr = state.store.zones || [];
+            const idx = zonesArr.findIndex(x => x.id === btn.dataset.zdup);
+            if (idx === -1) return;
+            const srcZone = zonesArr[idx];
+            const copy = { id: "z-" + Date.now() + "-" + Math.floor(Math.random() * 1000), name: srcZone.name + " (نسخة)", fee: Number(srcZone.fee || 0) };
+            zonesArr.splice(idx + 1, 0, copy);
+            writeLS(STORAGE_KEYS.store, state.store);
+            renderZonesUI();
+            renderCart();
+            toast("تم تكرار المنطقة ✅");
+          };
+        });
+
         list.querySelectorAll("[data-zdel]").forEach(btn => {
           btn.onclick = () => {
+            if (state.editingZoneId === btn.dataset.zdel) resetZoneEdit();
             state.store.zones = (state.store.zones || []).filter(x => x.id !== btn.dataset.zdel);
             if (state.selectedZoneId === btn.dataset.zdel) state.selectedZoneId = "";
             writeLS(STORAGE_KEYS.store, state.store);
@@ -1231,7 +1267,17 @@
         toast("تم حفظ إعدادات المتجر واللون والتوصيل ✅");
       };
 
-      // Add Zone
+      function resetZoneEdit() {
+        state.editingZoneId = null;
+        document.getElementById("zoneNameInput").value = "";
+        document.getElementById("zoneFeeInput").value = "";
+        document.getElementById("addZoneBtn").textContent = "+ إضافة";
+        document.getElementById("cancelZoneEditBtn").style.display = "none";
+      }
+
+      document.getElementById("cancelZoneEditBtn").onclick = resetZoneEdit;
+
+      // Add / Edit Zone
       document.getElementById("addZoneBtn").onclick = () => {
         const name = document.getElementById("zoneNameInput").value.trim();
         const feeLocal = Number(document.getElementById("zoneFeeInput").value);
@@ -1240,13 +1286,23 @@
           return;
         }
         state.store.zones = state.store.zones || [];
-        state.store.zones.push({ id: "z-" + Date.now(), name, fee: toBase(feeLocal) });
+        if (state.editingZoneId) {
+          const target = state.store.zones.find(x => x.id === state.editingZoneId);
+          if (target) {
+            target.name = name;
+            target.fee = toBase(feeLocal);
+          }
+          resetZoneEdit();
+          toast("تم حفظ تعديل المنطقة ✅");
+        } else {
+          state.store.zones.push({ id: "z-" + Date.now(), name, fee: toBase(feeLocal) });
+          document.getElementById("zoneNameInput").value = "";
+          document.getElementById("zoneFeeInput").value = "";
+          toast("تمت إضافة منطقة التوصيل ✅");
+        }
         writeLS(STORAGE_KEYS.store, state.store);
-        document.getElementById("zoneNameInput").value = "";
-        document.getElementById("zoneFeeInput").value = "";
         renderZonesUI();
         renderCart();
-        toast("تمت إضافة منطقة التوصيل ✅");
       };
 
       // Shop Categories & Grid
