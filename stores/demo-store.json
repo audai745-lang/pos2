@@ -1,7 +1,31 @@
 {
-  "storeId": "demo-store",
-  "storeName": "معرض تجريبي - طلبك عندك",
-  "phone": "962700000000",
+  "version": "talabak-config-v1",
+  "exportedAt": "2026-12-31T18:59:10.573Z",
+  "niche": "grocery",
+  "customNiche": "",
+  "currency": "JOD",
+  "store": {
+    "name": "طلبك عندك",
+    "logoDataUrl": "",
+    "themeColor": "#1f5c3e",
+    "tagline": "اطلب منتجاتك بسهولة وتصلك لباب بيتك",
+    "whatsapp": "962700000000",
+    "carrier": "مندوب المتجر",
+    "deliveryFee": 2,
+    "deliveryLabel": "توصيل لباب البيت خلال 12 ساعة",
+    "zones": [
+      {
+        "id": "z-1",
+        "name": "داخل السلط (افتراضي)",
+        "fee": 1.5
+      },
+      {
+        "id": "z-2",
+        "name": "باقي المحافظات",
+        "fee": 3
+      }
+    ]
+  },
   "categories": [],
   "products": []
 }
