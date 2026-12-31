@@ -1198,13 +1198,20 @@
         reader.readAsText(file, "UTF-8");
       };
 
-      async function tryAutoLoadConfig() {
-        if (pendingPayload && cloudCfg.dirty) return false;
-        const params = new URLSearchParams(window.location.search);
-        const configParam = params.get("config");
-        const candidates = [];
-        if (configParam) candidates.push({ url: configParam, label: "تم التحميل التلقائي من الرابط" });
-        candidates.push({ url: "./store-config.json", label: "تم التحميل التلقائي من store-config.json" });
+     async function tryAutoLoadConfig() {
+  if (pendingPayload && cloudCfg.dirty) return false;
+  const params = new URLSearchParams(window.location.search);
+  const configParam = params.get("config");
+  const candidates = [];
+
+  if (configParam) {
+    candidates.push({ url: configParam, label: "التحميل التلقائي من الرابط" });
+  } else if (STORE_CTX.storeId !== "default") {
+    candidates.push({ url: STORE_CTX.configUrl, label: `إعدادات ${STORE_CTX.storeId}` });
+    candidates.push({ url: "./store-config.json", label: "القالب الافتراضي" });
+  } else {
+    candidates.push({ url: "./store-config.json", label: "إعدادات المتجر" });
+  }
 
         for (const item of candidates) {
           try {
@@ -2331,10 +2338,13 @@
               "Content-Type": "application/json",
               ...(cloudCfg.vendorPin ? { "X-Vendor-Pin": cloudCfg.vendorPin } : {})
             },
-            body: JSON.stringify({
-              filePath: "store-config.json",
-              config: payload
-            }),
+            body:   JSON.stringify({
+          storeId: STORE_CTX.storeId,
+          filePath: STORE_CTX.storeId === "default"
+            ? "store-config.json"
+            : `stores/${STORE_CTX.storeId}.json`,
+          config: payload
+        }),
             signal: controller.signal
           });
           clearTimeout(timeoutId);
