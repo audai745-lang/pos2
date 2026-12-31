@@ -591,6 +591,62 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .cat-manager {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 10px;
+    }
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+    .cat-chip-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0 2px;
+      color: var(--brand-dark);
+    }
+    .cat-chip-btn.del { color: var(--danger); }
+    .trash-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .trash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 7px;
+      margin-top: 7px;
+    }
+    .trash-card {
+      border: 1px solid #fecaca;
+      background: #fffafa;
+      border-radius: 9px;
+      padding: 7px;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table { width: 100%; border-collapse: collapse; font-size: 0.78rem; min-width: 720px; }
     th, td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
@@ -881,11 +937,27 @@
         </div>
       </div>
 
-      <!-- Vendor Products List + CSV Import/Export -->
+      <!-- Vendor Products List + Categories + Trash + CSV Import/Export -->
       <div class="panel" style="margin-top:12px;">
+        <div class="cat-manager">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:0.88rem;color:var(--brand-dark);">🗂️ إدارة الفئات (<span id="catManagerCount">0</span>)</strong>
+            <span id="catEditIndicator" style="font-size:0.7rem;color:var(--accent);font-weight:700;"></span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input id="catNameInput" class="input" type="text" placeholder="اسم الفئة (مثال: بهارات، زيوت...)" style="flex:1;min-width:160px;" />
+            <button id="saveCatBtn" class="btn btn-primary btn-sm" type="button">+ إضافة فئة</button>
+            <button id="cancelCatEditBtn" class="btn btn-outline btn-sm" type="button" style="display:none;">إلغاء</button>
+          </div>
+          <div id="catManagerChips" class="cat-chips"></div>
+        </div>
+
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <h2 style="margin:0;font-size:0.98rem;color:var(--brand-dark);">أصناف المتجر (<span id="vendorCount">0</span>)</h2>
-          <input id="vendorSearch" class="input" type="search" placeholder="بحث..." style="max-width:200px;" />
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input id="vendorSearch" class="input" type="search" placeholder="بحث..." style="max-width:200px;" />
+            <button id="toggleTrashBtn" class="btn btn-outline btn-sm" type="button">🗑️ سلة المهملات (<span id="trashCount">0</span>)</button>
+          </div>
         </div>
 
         <div id="vendorCardsGrid" class="vendor-cards-grid"></div>
@@ -898,6 +970,14 @@
             <input id="importCsvInput" type="file" accept=".csv,text/csv" style="display:none;" />
           </label>
           <span style="font-size:0.72rem;color:var(--muted);">الأعمدة: <code dir="ltr">name,category,pack,price</code></span>
+        </div>
+
+        <div id="trashPanel" class="trash-panel" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:0.88rem;color:var(--danger);">🗑️ سلة المهملات (استعادة أو حذف نهائي)</strong>
+            <button id="emptyTrashBtn" class="btn btn-danger btn-sm" type="button">إفراغ السلة نهائياً</button>
+          </div>
+          <div id="trashGrid" class="trash-grid"></div>
         </div>
       </div>
 
@@ -953,12 +1033,15 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        store: "talabak_consumer_store_v6",
-        products: "talabak_consumer_products_v6",
-        cart: "talabak_consumer_cart_v6",
-        orders: "talabak_consumer_orders_v6",
-        customers: "talabak_consumer_customers_v6",
-        currency: "talabak_consumer_currency_v6"
+        store: "talabak_consumer_store_v7",
+        products: "talabak_consumer_products_v7",
+        cart: "talabak_consumer_cart_v7",
+        orders: "talabak_consumer_orders_v7",
+        customers: "talabak_consumer_customers_v7",
+        currency: "talabak_consumer_currency_v7",
+        trash: "talabak_consumer_trash_v7",
+        activeTab: "talabak_consumer_active_tab_v7",
+        categories: "talabak_consumer_categories_v7"
       };
 
       const CURRENCIES = {
@@ -1011,6 +1094,9 @@
         cart: readLS(STORAGE_KEYS.cart, []),
         orders: readLS(STORAGE_KEYS.orders, []),
         customers: readLS(STORAGE_KEYS.customers, {}),
+        trash: readLS(STORAGE_KEYS.trash, []),
+        categories: readLS(STORAGE_KEYS.categories, []),
+        activeTab: (function(){ try { return localStorage.getItem(STORAGE_KEYS.activeTab) || "shop"; } catch(_) { return "shop"; } })(),
         currency: readLS(STORAGE_KEYS.currency, "SAR"),
         pickupType: "",
         selectedZoneId: "",
@@ -1218,15 +1304,23 @@
         renderShopGrid(); renderCart(); renderVendorCards(); renderOrders();
       };
 
-      // Tabs
+      // Tabs (persisted across reload)
+      function setActiveTab(tabName) {
+        const validTab = (tabName === "vendor") ? "vendor" : "shop";
+        state.activeTab = validTab;
+        try { localStorage.setItem(STORAGE_KEYS.activeTab, validTab); } catch (_) {}
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === validTab));
+        document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + validTab));
+        if (validTab === "vendor") {
+          renderCategoryManager();
+          renderVendorCards();
+          renderTrash();
+          renderOrders();
+          renderZonesUI();
+        }
+      }
       document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-          btn.classList.add("active");
-          document.getElementById("view-" + btn.dataset.tab).classList.add("active");
-          if (btn.dataset.tab === "vendor") { renderVendorCards(); renderOrders(); renderZonesUI(); }
-        };
+        btn.onclick = () => setActiveTab(btn.dataset.tab);
       });
 
       document.getElementById("mobileCartBar").onclick = () => {
@@ -1306,15 +1400,115 @@
       };
 
       // Shop Categories & Grid
+      function getAllCategories() {
+        const set = new Set([...(state.categories || []), ...state.products.map(p => p.category).filter(Boolean)]);
+        return Array.from(set);
+      }
+
+      function syncCategoriesFromProducts() {
+        const merged = getAllCategories();
+        state.categories = merged;
+        writeLS(STORAGE_KEYS.categories, state.categories);
+      }
+
       function renderCategories() {
         const el = document.getElementById("shopCategories");
-        const cats = ["الكل", ...new Set(state.products.map(p => p.category))];
+        const cats = ["الكل", ...getAllCategories()];
         if (!cats.includes(state.category)) state.category = "الكل";
         el.innerHTML = cats.map(c => `<button type="button" class="cat-btn ${c === state.category ? "active" : ""}" data-cat="${c}">${c}</button>`).join("");
         el.querySelectorAll(".cat-btn").forEach(b => {
           b.onclick = () => { state.category = b.dataset.cat; renderCategories(); renderShopGrid(); };
         });
       }
+
+      // Category Manager (Add / Edit / Duplicate / Delete)
+      let editingCatName = null;
+      function resetCatEdit() {
+        editingCatName = null;
+        document.getElementById("catNameInput").value = "";
+        document.getElementById("saveCatBtn").textContent = "+ إضافة فئة";
+        document.getElementById("cancelCatEditBtn").style.display = "none";
+        document.getElementById("catEditIndicator").textContent = "";
+      }
+
+      function renderCategoryManager() {
+        const cats = getAllCategories();
+        document.getElementById("catManagerCount").textContent = cats.length;
+        const wrap = document.getElementById("catManagerChips");
+        wrap.innerHTML = cats.map(c => `
+          <span class="cat-chip">
+            <span>${c}</span>
+            <button type="button" class="cat-chip-btn" data-cedit="${c}" title="تعديل">تعديل</button>
+            <button type="button" class="cat-chip-btn" data-cdup="${c}" title="تكرار">تكرار</button>
+            <button type="button" class="cat-chip-btn del" data-cdel="${c}" title="حذف">حذف</button>
+          </span>
+        `).join("");
+
+        wrap.querySelectorAll("[data-cedit]").forEach(btn => {
+          btn.onclick = () => {
+            editingCatName = btn.dataset.cedit;
+            document.getElementById("catNameInput").value = editingCatName;
+            document.getElementById("saveCatBtn").textContent = "حفظ الفئة";
+            document.getElementById("cancelCatEditBtn").style.display = "inline-flex";
+            document.getElementById("catEditIndicator").textContent = "تعديل: " + editingCatName;
+            document.getElementById("catNameInput").focus();
+          };
+        });
+
+        wrap.querySelectorAll("[data-cdup]").forEach(btn => {
+          btn.onclick = () => {
+            const base = btn.dataset.cdup;
+            let copyName = base + " (نسخة)";
+            const existing = new Set(getAllCategories());
+            let n = 2;
+            while (existing.has(copyName)) { copyName = `${base} (نسخة ${n++})`; }
+            state.categories = [...getAllCategories(), copyName];
+            writeLS(STORAGE_KEYS.categories, state.categories);
+            renderCategoryManager(); renderCategories();
+            toast("تم تكرار الفئة ✅");
+          };
+        });
+
+        wrap.querySelectorAll("[data-cdel]").forEach(btn => {
+          btn.onclick = () => {
+            const target = btn.dataset.cdel;
+            if (editingCatName === target) resetCatEdit();
+            state.categories = getAllCategories().filter(x => x !== target);
+            writeLS(STORAGE_KEYS.categories, state.categories);
+            if (state.category === target) state.category = "الكل";
+            renderCategoryManager(); renderCategories(); renderShopGrid();
+            toast("تم حذف الفئة");
+          };
+        });
+      }
+
+      document.getElementById("cancelCatEditBtn").onclick = resetCatEdit;
+      document.getElementById("saveCatBtn").onclick = () => {
+        const val = document.getElementById("catNameInput").value.trim();
+        if (!val) { toast("أدخل اسم الفئة."); return; }
+        const cats = getAllCategories();
+        if (editingCatName) {
+          if (editingCatName !== val) {
+            state.products.forEach(p => { if (p.category === editingCatName) p.category = val; });
+            state.categories = cats.map(c => c === editingCatName ? val : c);
+            if (state.category === editingCatName) state.category = val;
+            writeLS(STORAGE_KEYS.products, state.products);
+            writeLS(STORAGE_KEYS.categories, state.categories);
+          }
+          resetCatEdit();
+          toast("تم تعديل الفئة ✅");
+        } else {
+          if (!cats.includes(val)) {
+            state.categories = [...cats, val];
+            writeLS(STORAGE_KEYS.categories, state.categories);
+            toast("تمت إضافة الفئة ✅");
+          } else {
+            toast("الفئة موجودة مسبقاً");
+          }
+          document.getElementById("catNameInput").value = "";
+        }
+        renderCategoryManager(); renderCategories(); renderVendorCards();
+      };
 
       function renderShopGrid() {
         const el = document.getElementById("shopGrid");
@@ -1670,10 +1864,15 @@
         grid.querySelectorAll("[data-del]").forEach(b => {
           b.onclick = () => {
             if (state.editingProductId === b.dataset.del) exitEditMode();
+            const removed = state.products.find(p => p.id === b.dataset.del);
+            if (removed) {
+              state.trash.unshift({ ...removed, deletedAt: Date.now() });
+              writeLS(STORAGE_KEYS.trash, state.trash);
+            }
             state.products = state.products.filter(p => p.id !== b.dataset.del);
             writeLS(STORAGE_KEYS.products, state.products);
-            renderCategories(); renderShopGrid(); renderVendorCards();
-            toast("تم الحذف");
+            renderCategories(); renderShopGrid(); renderVendorCards(); renderTrash();
+            toast("نُقل الصنف إلى سلة المهملات 🗑️");
           };
         });
       }
@@ -1808,8 +2007,69 @@
         });
       }
 
+      let trashVisible = false;
+      document.getElementById("toggleTrashBtn").onclick = () => {
+        trashVisible = !trashVisible;
+        document.getElementById("trashPanel").style.display = trashVisible ? "block" : "none";
+        if (trashVisible) renderTrash();
+      };
+
+      document.getElementById("emptyTrashBtn").onclick = () => {
+        if (!state.trash.length) return;
+        state.trash = [];
+        writeLS(STORAGE_KEYS.trash, state.trash);
+        renderTrash();
+        toast("تم إفراغ سلة المهملات نهائياً");
+      };
+
+      function renderTrash() {
+        document.getElementById("trashCount").textContent = state.trash.length;
+        const grid = document.getElementById("trashGrid");
+        if (!state.trash.length) {
+          grid.innerHTML = `<p style="color:var(--muted);font-size:0.78rem;grid-column:1/-1;">سلة المهملات فارغة.</p>`;
+          return;
+        }
+        grid.innerHTML = state.trash.map(item => `
+          <div class="trash-card">
+            <div style="color:var(--accent);font-weight:700;font-size:0.65rem;">${item.category || "عام"}</div>
+            <strong>${item.name}</strong>
+            <div style="color:var(--muted);font-size:0.65rem;">${(item.packs || []).map(pk => pk.label).join(" · ")}</div>
+            <div style="display:flex;gap:4px;margin-top:auto;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-restore="${item.id}">استعادة</button>
+              <button type="button" class="btn btn-danger btn-sm" data-perm="${item.id}">حذف نهائي</button>
+            </div>
+          </div>
+        `).join("");
+
+        grid.querySelectorAll("[data-restore]").forEach(btn => {
+          btn.onclick = () => {
+            const idx = state.trash.findIndex(x => x.id === btn.dataset.restore);
+            if (idx === -1) return;
+            const [item] = state.trash.splice(idx, 1);
+            delete item.deletedAt;
+            state.products.unshift(item);
+            writeLS(STORAGE_KEYS.trash, state.trash);
+            writeLS(STORAGE_KEYS.products, state.products);
+            syncCategoriesFromProducts();
+            renderCategories(); renderShopGrid(); renderVendorCards(); renderCategoryManager(); renderTrash();
+            toast("تمت استعادة الصنف بنجاح ✅");
+          };
+        });
+
+        grid.querySelectorAll("[data-perm]").forEach(btn => {
+          btn.onclick = () => {
+            state.trash = state.trash.filter(x => x.id !== btn.dataset.perm);
+            writeLS(STORAGE_KEYS.trash, state.trash);
+            renderTrash();
+            toast("تم الحذف النهائي");
+          };
+        });
+      }
+
+      syncCategoriesFromProducts();
       applyStoreBranding();
-      renderCategories(); renderShopGrid(); renderCart(); renderVendorCards(); renderOrders();
+      renderCategories(); renderShopGrid(); renderCart(); renderVendorCards(); renderCategoryManager(); renderTrash(); renderOrders();
+      setActiveTab(state.activeTab);
     })();
   </script>
 </body>
