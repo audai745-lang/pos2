@@ -484,6 +484,36 @@
 
     <!-- ==================== VENDOR CONTROL PANEL ==================== -->
     <section id="view-vendor" class="view">
+            <!-- Cloud Sync Primary Path (with offline draft queue & retry) -->
+      <div class="json-sync-box" id="cloudSyncBox" style="background:#ecfdf5;border-color:#a7f3d0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="font-size:0.9rem;color:#065f46;">☁️ الحفظ السحابي الأساسي (Cloudflare Worker ← GitHub pos2)</strong>
+          <span id="cloudSyncBadge" style="font-size:0.72rem;font-weight:800;color:#047857;">محفوظ ومزامن</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:0.73rem;color:var(--muted);">
+          المسار الأساسي ينشر تعديلات التاجر مباشرة إلى <code dir="ltr">store-config.json</code> عبر Worker. عند تعطل الشبكة أو الخادم تبقى التعديلات محفوظة محلياً في طابور الإرسال لإعادة المحاولة دون فقدان أي شيء.
+        </p>
+        <div class="two-col" style="margin-bottom:6px;">
+          <div class="field" style="margin-bottom:0;">
+            <label for="cloudWorkerUrl">رابط Cloudflare Worker (POST)</label>
+            <input id="cloudWorkerUrl" class="input" type="url" dir="ltr" placeholder="https://talabak-sync.your-subdomain.workers.dev" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="cloudVendorPin">رمز تحقق التاجر (PIN / Token)</label>
+            <input id="cloudVendorPin" class="input" type="password" dir="ltr" placeholder="يُتحقق منه على الخادم" />
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button id="cloudSaveNowBtn" class="btn btn-primary btn-sm" type="button">☁️ حفظ سحابي الآن</button>
+          <button id="cloudRetryBtn" class="btn btn-outline btn-sm" type="button">🔁 إعادة محاولة الإرسال (<span id="pendingSyncCount">0</span>)</button>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.73rem;font-weight:700;cursor:pointer;">
+            <input id="cloudAutoSaveToggle" type="checkbox" checked />
+            حفظ سحابي تلقائي بعد التعديل
+          </label>
+        </div>
+        <div id="cloudSyncLog" style="margin-top:6px;font-size:0.71rem;color:#065f46;font-weight:700;"></div>
+      </div>
+
       <!-- JSON Store Config Export / Import & Auto-load -->
       <div class="json-sync-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -813,7 +843,9 @@
         formDrafts: "talabak_v15_form_drafts",
         productImgDraft: "talabak_v15_product_img_draft",
         niche: "talabak_v15_niche",
-        customNiche: "talabak_v15_custom_niche"
+        customNiche: "talabak_v15_custom_niche",
+        cloudConfig: "talabak_v15_cloud_config",
+        pendingCloudSync: "talabak_v15_pending_cloud_sync"
       };
 
       const NICHE_TEMPLATES = {
@@ -1143,6 +1175,7 @@
       };
 
       async function tryAutoLoadConfig() {
+        if (pendingPayload && cloudCfg.dirty) return false;
         const params = new URLSearchParams(window.location.search);
         const configParam = params.get("config");
         const candidates = [];
@@ -2177,6 +2210,174 @@
         });
       }
 
+      
+      // ===== Primary Cloud Sync (Worker -> GitHub pos2) with Offline Queue & Retry =====
+      const DEFAULT_CLOUD_CFG = {
+        workerUrl: "",
+        vendorPin: "",
+        autoSave: true,
+        dirty: false,
+        lastSyncedAt: "",
+        lastError: ""
+      };
+      let cloudCfg = Object.assign({}, DEFAULT_CLOUD_CFG, readLS(STORAGE_KEYS.cloudConfig, DEFAULT_CLOUD_CFG));
+      let pendingPayload = readLS(STORAGE_KEYS.pendingCloudSync, null);
+      let autoSyncTimer = null;
+      let isSyncingCloud = false;
+
+      const workerUrlInput = document.getElementById("cloudWorkerUrl");
+      const vendorPinInput = document.getElementById("cloudVendorPin");
+      const autoSaveToggle = document.getElementById("cloudAutoSaveToggle");
+      const cloudBadgeEl = document.getElementById("cloudSyncBadge");
+      const cloudLogEl = document.getElementById("cloudSyncLog");
+      const pendingCountEl = document.getElementById("pendingSyncCount");
+
+      function syncCloudInputsFromState() {
+        workerUrlInput.value = cloudCfg.workerUrl || "";
+        vendorPinInput.value = cloudCfg.vendorPin || "";
+        autoSaveToggle.checked = cloudCfg.autoSave !== false;
+        renderCloudStatus();
+      }
+
+      function renderCloudStatus(msg) {
+        const hasPending = Boolean(pendingPayload || cloudCfg.dirty);
+        pendingCountEl.textContent = pendingPayload ? "1" : "0";
+        if (isSyncingCloud) {
+          cloudBadgeEl.textContent = "⏳ جاري المزامنة...";
+          cloudBadgeEl.style.color = "#b45309";
+        } else if (hasPending) {
+          cloudBadgeEl.textContent = navigator.onLine ? "⚠️ بانتظار إعادة المحاولة" : "📴 غير متصل · محفوظ محلياً";
+          cloudBadgeEl.style.color = "#b91c1c";
+        } else if (cloudCfg.lastSyncedAt) {
+          cloudBadgeEl.textContent = "✅ مزامن سحابياً";
+          cloudBadgeEl.style.color = "#047857";
+        } else {
+          cloudBadgeEl.textContent = "جاهز للربط السحابي";
+          cloudBadgeEl.style.color = "#0369a1";
+        }
+        if (msg) cloudLogEl.textContent = msg;
+      }
+
+      function saveCloudConfig() {
+        cloudCfg.workerUrl = (workerUrlInput.value || "").trim();
+        cloudCfg.vendorPin = (vendorPinInput.value || "").trim();
+        cloudCfg.autoSave = Boolean(autoSaveToggle.checked);
+        writeLS(STORAGE_KEYS.cloudConfig, cloudCfg);
+      }
+
+      function markLocalDraftDirty(reason) {
+        persistAllState();
+        cloudCfg.dirty = true;
+        pendingPayload = buildExportPayload();
+        writeLS(STORAGE_KEYS.pendingCloudSync, pendingPayload);
+        writeLS(STORAGE_KEYS.cloudConfig, cloudCfg);
+        renderCloudStatus(reason || "تم حفظ التعديل محلياً؛ بانتظار المزامنة السحابية.");
+        if (cloudCfg.autoSave && cloudCfg.workerUrl) {
+          clearTimeout(autoSyncTimer);
+          autoSyncTimer = setTimeout(() => { flushCloudSync(false); }, 900);
+        }
+      }
+
+      async function flushCloudSync(showToastOnMissingUrl) {
+        saveCloudConfig();
+        const payload = pendingPayload || buildExportPayload();
+        pendingPayload = payload;
+        writeLS(STORAGE_KEYS.pendingCloudSync, pendingPayload);
+
+        if (!cloudCfg.workerUrl) {
+          renderCloudStatus("أدخل رابط Cloudflare Worker لتفعيل الحفظ السحابي التلقائي.");
+          if (showToastOnMissingUrl) toast("أدخل رابط Cloudflare Worker أولاً.");
+          return false;
+        }
+        if (!navigator.onLine) {
+          renderCloudStatus("تعذر الاتصال بالشبكة؛ تعديلاتك محفوظة محلياً وستُعاد المحاولة تلقائياً.");
+          if (showToastOnMissingUrl) toast("لا يوجد اتصال بالإنترنت؛ التعديلات محفوظة محلياً.");
+          return false;
+        }
+        if (isSyncingCloud) return false;
+
+        isSyncingCloud = true;
+        renderCloudStatus("جاري إرسال store-config.json إلى السحابة...");
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+          const res = await fetch(cloudCfg.workerUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(cloudCfg.vendorPin ? { "X-Vendor-Pin": cloudCfg.vendorPin } : {})
+            },
+            body: JSON.stringify({
+              filePath: "store-config.json",
+              config: payload
+            }),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => "");
+            throw new Error(`HTTP ${res.status} ${errText.slice(0, 80)}`);
+          }
+
+          pendingPayload = null;
+          cloudCfg.dirty = false;
+          cloudCfg.lastError = "";
+          cloudCfg.lastSyncedAt = new Date().toISOString();
+          writeLS(STORAGE_KEYS.pendingCloudSync, null);
+          writeLS(STORAGE_KEYS.cloudConfig, cloudCfg);
+          isSyncingCloud = false;
+          renderCloudStatus("تم الحفظ السحابي بنجاح (" + new Date().toLocaleTimeString("ar-JO") + ").");
+          if (showToastOnMissingUrl) toast("تم الحفظ السحابي لـ store-config.json ✅");
+          return true;
+        } catch (err) {
+          isSyncingCloud = false;
+          cloudCfg.dirty = true;
+          cloudCfg.lastError = String(err && err.message ? err.message : err);
+          writeLS(STORAGE_KEYS.cloudConfig, cloudCfg);
+          renderCloudStatus("فشل الحفظ السحابي (" + cloudCfg.lastError + ")؛ التعديلات محفوظة ولن تُفقد.");
+          if (showToastOnMissingUrl) toast("تعذر الحفظ السحابي؛ التعديلات محفوظة لإعادة المحاولة.");
+          return false;
+        }
+      }
+
+      workerUrlInput.addEventListener("change", () => { saveCloudConfig(); renderCloudStatus(); });
+      vendorPinInput.addEventListener("change", () => { saveCloudConfig(); renderCloudStatus(); });
+      autoSaveToggle.addEventListener("change", () => {
+        saveCloudConfig();
+        renderCloudStatus();
+        if (cloudCfg.autoSave && (pendingPayload || cloudCfg.dirty)) flushCloudSync(false);
+      });
+      document.getElementById("cloudSaveNowBtn").onclick = () => flushCloudSync(true);
+      document.getElementById("cloudRetryBtn").onclick = () => flushCloudSync(true);
+
+      // Hook store/product/category mutations so every edit is queued safely for cloud sync
+      const _origPersistAllState = persistAllState;
+      persistAllState = function () {
+        _origPersistAllState();
+        if (!pendingPayload) {
+          pendingPayload = buildExportPayload();
+          writeLS(STORAGE_KEYS.pendingCloudSync, pendingPayload);
+        }
+      };
+
+      const _origStoreSubmit = document.getElementById("storeSettingsForm").onsubmit;
+      document.getElementById("storeSettingsForm").onsubmit = e => {
+        if (_origStoreSubmit) _origStoreSubmit(e);
+        markLocalDraftDirty("تم حفظ الهوية محلياً؛ جاري المزامنة السحابية...");
+      };
+
+      const _origProdSubmit = document.getElementById("addProductForm").onsubmit;
+      document.getElementById("addProductForm").onsubmit = e => {
+        if (_origProdSubmit) _origProdSubmit(e);
+        markLocalDraftDirty("تم تحديث الأصناف محلياً؛ جاري المزامنة السحابية...");
+      };
+
+      window.addEventListener("online", () => {
+        renderCloudStatus("عاد الاتصال بالشبكة؛ جاري إعادة محاولة الإرسال...");
+        if (pendingPayload || cloudCfg.dirty) flushCloudSync(false);
+      });
+
       // Init
       applyStoreBranding();
       updateNicheUI();
@@ -2191,7 +2392,8 @@
       renderTrash();
       renderOrders();
       setActiveTab(state.activeTab);
-      tryAutoLoadConfig();
+      syncCloudInputsFromState();
+      tryAutoLoadConfig().then(() => { if (pendingPayload || cloudCfg.dirty) flushCloudSync(false); });
 
       window.addEventListener("beforeunload", persistAllState);
       window.addEventListener("pagehide", persistAllState);
