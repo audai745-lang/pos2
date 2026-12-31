@@ -798,15 +798,11 @@
                 <div id="logoPreviewBox" class="logo-preview">🛍️</div>
                 <div style="flex:1;min-width:0;">
                   <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px;">
-                    <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
-                      🖼️ من الجهاز
-                      <input id="logoFileInput" type="file" accept="image/*" style="display:none;" />
-                    </label>
-                    <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
-                      📷 الكاميرا
-                      <input id="logoCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" />
-                    </label>
+                    <button id="logoGalleryBtn" class="btn btn-outline btn-sm" type="button">🖼️ من الجهاز</button>
+                    <button id="logoCameraBtn" class="btn btn-outline btn-sm" type="button">📷 الكاميرا</button>
                     <button id="removeLogoBtn" class="btn btn-danger btn-sm" type="button">إزالة الصورة</button>
+                    <input id="logoFileInput" type="file" accept="image/*" style="position:fixed;left:-9999px;opacity:0;" />
+                    <input id="logoCameraInput" type="file" accept="image/*" capture="environment" style="position:fixed;left:-9999px;opacity:0;" />
                   </div>
                   <div style="font-size:0.68rem;color:var(--muted);margin-top:3px;">يتم ضغطها تلقائياً إلى 256×256px.</div>
                 </div>
@@ -945,15 +941,11 @@
                 <div id="pImgPreview" class="logo-preview">📦</div>
                 <div style="flex:1;min-width:0;">
                   <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                    <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
-                      🖼️ من الجهاز
-                      <input id="pImgFileInput" type="file" accept="image/*" style="display:none;" />
-                    </label>
-                    <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">
-                      📷 الكاميرا
-                      <input id="pImgCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" />
-                    </label>
+                    <button id="pImgGalleryBtn" class="btn btn-outline btn-sm" type="button">🖼️ من الجهاز</button>
+                    <button id="pImgCameraBtn" class="btn btn-outline btn-sm" type="button">📷 الكاميرا</button>
                     <button id="removePImgBtn" class="btn btn-danger btn-sm" type="button">إزالة</button>
+                    <input id="pImgFileInput" type="file" accept="image/*" style="position:fixed;left:-9999px;opacity:0;" />
+                    <input id="pImgCameraInput" type="file" accept="image/*" capture="environment" style="position:fixed;left:-9999px;opacity:0;" />
                   </div>
                 </div>
               </div>
@@ -978,20 +970,7 @@
             <button id="saveCatBtn" class="btn btn-primary btn-sm" type="button">+ إضافة فئة</button>
             <button id="cancelCatEditBtn" class="btn btn-outline btn-sm" type="button" style="display:none;">إلغاء</button>
           </div>
-          <div class="two-col" style="margin-bottom:6px;">
-            <div>
-              <div style="font-size:0.72rem;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">✏️ تعديل الفئات</div>
-              <div id="catEditList" class="cat-chips"></div>
-            </div>
-            <div>
-              <div style="font-size:0.72rem;font-weight:800;color:var(--brand-dark);margin-bottom:4px;">📄 تكرار الفئات</div>
-              <div id="catDupList" class="cat-chips"></div>
-            </div>
-          </div>
-          <div>
-            <div style="font-size:0.72rem;font-weight:800;color:var(--danger);margin-bottom:4px;">🗑️ حذف الفئات</div>
-            <div id="catDelList" class="cat-chips"></div>
-          </div>
+          <div id="catButtonsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;"></div>
           <div id="catTrashPanel" class="trash-panel" style="display:none;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
               <strong style="font-size:0.82rem;color:var(--danger);">🗑️ سلة مهملات الفئات</strong>
@@ -1338,6 +1317,68 @@
           toast("تم تحديث شعار المتجر بنجاح ✅");
         });
       }
+      let cameraTarget = "logo";
+      let cameraStream = null;
+
+      function stopCameraStream() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        document.getElementById("cameraModal").style.display = "none";
+      }
+
+      async function openCameraFor(target) {
+        cameraTarget = target;
+        const fallbackInput = document.getElementById(target === "logo" ? "logoCameraInput" : "pImgCameraInput");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          fallbackInput.click();
+          return;
+        }
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+          const video = document.getElementById("cameraVideo");
+          video.srcObject = cameraStream;
+          document.getElementById("cameraModal").style.display = "flex";
+        } catch (_) {
+          fallbackInput.click();
+        }
+      }
+
+      document.getElementById("closeCameraModalBtn").onclick = stopCameraStream;
+      document.getElementById("fallbackFileCameraBtn").onclick = () => {
+        const target = cameraTarget;
+        stopCameraStream();
+        document.getElementById(target === "logo" ? "logoCameraInput" : "pImgCameraInput").click();
+      };
+      document.getElementById("capturePhotoBtn").onclick = () => {
+        const video = document.getElementById("cameraVideo");
+        if (!video.videoWidth) return;
+        const size = cameraTarget === "logo" ? 256 : 320;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const scale = Math.max(size / video.videoWidth, size / video.videoHeight);
+        const w = video.videoWidth * scale;
+        const h = video.videoHeight * scale;
+        ctx.drawImage(video, (size - w) / 2, (size - h) / 2, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        stopCameraStream();
+        if (cameraTarget === "logo") {
+          state.store.logoDataUrl = dataUrl;
+          writeLS(STORAGE_KEYS.store, state.store);
+          renderLogoDisplays();
+          toast("تم التقاط شعار المتجر ✅");
+        } else {
+          state.currentProductImage = dataUrl;
+          renderProductImagePreview();
+          toast("تم التقاط صورة الصنف ✅");
+        }
+      };
+
+      document.getElementById("logoGalleryBtn").onclick = () => document.getElementById("logoFileInput").click();
+      document.getElementById("logoCameraBtn").onclick = () => openCameraFor("logo");
       document.getElementById("logoFileInput").onchange = handleLogoFile;
       document.getElementById("logoCameraInput").onchange = handleLogoFile;
 
@@ -1355,6 +1396,8 @@
           toast("تم إرفاق صورة الصنف ✅");
         });
       }
+      document.getElementById("pImgGalleryBtn").onclick = () => document.getElementById("pImgFileInput").click();
+      document.getElementById("pImgCameraBtn").onclick = () => openCameraFor("product");
       document.getElementById("pImgFileInput").onchange = handleProductImgFile;
       document.getElementById("pImgCameraInput").onchange = handleProductImgFile;
       document.getElementById("removePImgBtn").onclick = () => {
@@ -1560,15 +1603,19 @@
         document.getElementById("catManagerCount").textContent = cats.length;
         syncCategorySelect(document.getElementById("pCategory").value || cats[0]);
 
-        const editWrap = document.getElementById("catEditList");
-        const dupWrap = document.getElementById("catDupList");
-        const delWrap = document.getElementById("catDelList");
+        const gridWrap = document.getElementById("catButtonsGrid");
+        gridWrap.innerHTML = cats.map(c => `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:7px 9px;display:flex;flex-direction:column;gap:6px;">
+            <strong style="font-size:0.82rem;color:var(--brand-dark);">${c}</strong>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" style="flex:1;" data-cedit="${c}">✏️ تعديل</button>
+              <button type="button" class="btn btn-outline btn-sm" style="flex:1;" data-cdup="${c}">📄 تكرار</button>
+              <button type="button" class="btn btn-danger btn-sm" style="flex:1;" data-cdel="${c}">🗑️ حذف</button>
+            </div>
+          </div>
+        `).join("");
 
-        editWrap.innerHTML = cats.map(c => `<button type="button" class="cat-chip" data-cedit="${c}">✏️ ${c}</button>`).join("");
-        dupWrap.innerHTML = cats.map(c => `<button type="button" class="cat-chip" data-cdup="${c}">📄 ${c}</button>`).join("");
-        delWrap.innerHTML = cats.map(c => `<button type="button" class="cat-chip" style="border-color:#fecaca;color:var(--danger);" data-cdel="${c}">🗑️ ${c}</button>`).join("");
-
-        editWrap.querySelectorAll("[data-cedit]").forEach(btn => {
+        gridWrap.querySelectorAll("[data-cedit]").forEach(btn => {
           btn.onclick = () => {
             editingCatName = btn.dataset.cedit;
             document.getElementById("catNameInput").value = editingCatName;
@@ -1579,7 +1626,7 @@
           };
         });
 
-        dupWrap.querySelectorAll("[data-cdup]").forEach(btn => {
+        gridWrap.querySelectorAll("[data-cdup]").forEach(btn => {
           btn.onclick = () => {
             const base = btn.dataset.cdup;
             let copyName = base + " (نسخة)";
@@ -1593,7 +1640,7 @@
           };
         });
 
-        delWrap.querySelectorAll("[data-cdel]").forEach(btn => {
+        gridWrap.querySelectorAll("[data-cdel]").forEach(btn => {
           btn.onclick = () => {
             const target = btn.dataset.cdel;
             if (editingCatName === target) resetCatEdit();
@@ -2256,8 +2303,24 @@
       applyStoreBranding();
       renderCategories(); renderShopGrid(); renderCart(); renderVendorCards(); renderCategoryManager(); renderCatTrash(); renderTrash(); renderOrders();
       setActiveTab(state.activeTab);
+      setInterval(persistAllState, 1000);
       window.addEventListener("beforeunload", persistAllState);
     })();
   </script>
+
+  <div id="cameraModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;align-items:center;justify-content:center;padding:14px;">
+    <div style="background:#fff;border-radius:14px;padding:12px;max-width:460px;width:100%;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:var(--brand-dark);font-size:0.95rem;">📷 التقاط صورة بالكاميرا</strong>
+        <button id="closeCameraModalBtn" class="btn btn-outline btn-sm" type="button">إغلاق</button>
+      </div>
+      <video id="cameraVideo" autoplay playsinline style="width:100%;border-radius:10px;background:#000;max-height:320px;object-fit:cover;"></video>
+      <div style="display:flex;gap:8px;">
+        <button id="capturePhotoBtn" class="btn btn-primary" type="button" style="flex:1;">📸 التقاط وحفظ</button>
+        <button id="fallbackFileCameraBtn" class="btn btn-outline" type="button">اختيار ملف</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
