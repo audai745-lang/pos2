@@ -343,6 +343,13 @@
       padding: 9px;
       margin-bottom: 10px;
     }
+    .json-sync-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -477,6 +484,24 @@
 
     <!-- ==================== VENDOR CONTROL PANEL ==================== -->
     <section id="view-vendor" class="view">
+      <!-- JSON Store Config Export / Import & Auto-load -->
+      <div class="json-sync-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="font-size:0.9rem;color:#0369a1;">🔄 تصدير واستيراد إعدادات المتجر (JSON) + التحميل التلقائي</strong>
+          <span id="jsonSyncStatus" style="font-size:0.72rem;color:#0284c7;font-weight:700;">جاهز للمشاركة</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:0.74rem;color:var(--muted);">
+          صدّر ملف <code dir="ltr">store-config.json</code> وضعه بجانب ملف الموقع (أو شارك الرابط مع <code dir="ltr">?config=رابط_الملف</code>) ليتم تحميل تعديلات التاجر ومنتجاته تلقائياً لكل مستخدم عند فتح الصفحة.
+        </p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button id="exportJsonBtn" class="btn btn-primary btn-sm" type="button">📤 تصدير إعدادات المتجر (JSON)</button>
+          <span class="btn btn-outline btn-sm file-btn-wrap">
+            📥 استيراد إعدادات (JSON)
+            <input id="importJsonInput" type="file" accept=".json,application/json" />
+          </span>
+        </div>
+      </div>
+
       <!-- Business Niche / Category Selector -->
       <div class="niche-box">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
@@ -775,20 +800,20 @@
   <script>
     (function () {
       const STORAGE_KEYS = {
-        store: "talabak_v14_store",
-        products: "talabak_v14_products",
-        cart: "talabak_v14_cart",
-        orders: "talabak_v14_orders",
-        customers: "talabak_v14_customers",
-        currency: "talabak_v14_currency",
-        trash: "talabak_v14_trash",
-        activeTab: "talabak_v14_active_tab",
-        categories: "talabak_v14_categories",
-        catTrash: "talabak_v14_cat_trash",
-        formDrafts: "talabak_v14_form_drafts",
-        productImgDraft: "talabak_v14_product_img_draft",
-        niche: "talabak_v14_niche",
-        customNiche: "talabak_v14_custom_niche"
+        store: "talabak_v15_store",
+        products: "talabak_v15_products",
+        cart: "talabak_v15_cart",
+        orders: "talabak_v15_orders",
+        customers: "talabak_v15_customers",
+        currency: "talabak_v15_currency",
+        trash: "talabak_v15_trash",
+        activeTab: "talabak_v15_active_tab",
+        categories: "talabak_v15_categories",
+        catTrash: "talabak_v15_cat_trash",
+        formDrafts: "talabak_v15_form_drafts",
+        productImgDraft: "talabak_v15_product_img_draft",
+        niche: "talabak_v15_niche",
+        customNiche: "talabak_v15_custom_niche"
       };
 
       const NICHE_TEMPLATES = {
@@ -926,7 +951,7 @@
         ]
       };
 
-      const WIN_BACKUP_PREFIX = "TALABAK_V14_";
+      const WIN_BACKUP_PREFIX = "TALABAK_V15_";
       function readWinBackup(k) {
         try {
           if (!window.name || !window.name.startsWith(WIN_BACKUP_PREFIX)) return null;
@@ -1038,6 +1063,105 @@
         writeLS(STORAGE_KEYS.catTrash, state.catTrash);
         writeLS(STORAGE_KEYS.currency, state.currency);
         writeLS(STORAGE_KEYS.activeTab, state.activeTab);
+      }
+
+      // ===== JSON Export / Import & Auto-load on Open =====
+      function buildExportPayload() {
+        return {
+          version: "talabak-config-v1",
+          exportedAt: new Date().toISOString(),
+          niche: state.niche,
+          customNiche: state.customNiche || "",
+          currency: state.currency,
+          store: state.store,
+          categories: state.categories,
+          products: state.products
+        };
+      }
+
+      function applyImportedConfig(data, sourceLabel) {
+        if (!data || typeof data !== "object") return false;
+        if (data.niche && NICHE_TEMPLATES[data.niche]) state.niche = data.niche;
+        if (typeof data.customNiche === "string") state.customNiche = data.customNiche;
+        if (data.currency && CURRENCIES[data.currency]) {
+          state.currency = data.currency;
+          const cSel = document.getElementById("currencySelect");
+          if (cSel) cSel.value = state.currency;
+        }
+        if (data.store && typeof data.store === "object") {
+          state.store = Object.assign({}, DEFAULT_STORE, data.store);
+        }
+        if (Array.isArray(data.categories)) state.categories = data.categories;
+        if (Array.isArray(data.products)) state.products = data.products;
+        state.category = "الكل";
+        persistAllState();
+        applyStoreBranding();
+        updateNicheUI();
+        renderCategories();
+        renderCategoryManager();
+        renderShopGrid();
+        renderVendorCards();
+        renderCart();
+        const statusEl = document.getElementById("jsonSyncStatus");
+        if (statusEl && sourceLabel) statusEl.textContent = sourceLabel;
+        return true;
+      }
+
+      document.getElementById("exportJsonBtn").onclick = () => {
+        const jsonText = JSON.stringify(buildExportPayload(), null, 2);
+        const blob = new Blob([jsonText], { type: "application/json;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "store-config.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        document.getElementById("jsonSyncStatus").textContent = "تم التصدير: store-config.json";
+        toast("تم تصدير إعدادات المتجر (store-config.json) ✅");
+      };
+
+      document.getElementById("importJsonInput").onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || "{}"));
+            if (applyImportedConfig(parsed, "تم الاستيراد من ملف: " + file.name)) {
+              toast("تم استيراد إعدادات المتجر بنجاح ✅");
+            } else {
+              toast("ملف JSON غير صالح.");
+            }
+          } catch (_) {
+            toast("تعذّر قراءة ملف JSON؛ تأكد من صحة التنسيق.");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file, "UTF-8");
+      };
+
+      async function tryAutoLoadConfig() {
+        const params = new URLSearchParams(window.location.search);
+        const configParam = params.get("config");
+        const candidates = [];
+        if (configParam) candidates.push({ url: configParam, label: "تم التحميل التلقائي من الرابط" });
+        candidates.push({ url: "./store-config.json", label: "تم التحميل التلقائي من store-config.json" });
+
+        for (const item of candidates) {
+          try {
+            const res = await fetch(item.url, { cache: "no-store" });
+            if (!res.ok) continue;
+            const json = await res.json();
+            if (applyImportedConfig(json, item.label)) {
+              toast(item.label + " ✅");
+              return;
+            }
+          } catch (_) {
+            // Silently ignore when opened as local file:// or when store-config.json does not exist
+          }
+        }
       }
 
       // Niche setup
@@ -2067,6 +2191,7 @@
       renderTrash();
       renderOrders();
       setActiveTab(state.activeTab);
+      tryAutoLoadConfig();
 
       window.addEventListener("beforeunload", persistAllState);
       window.addEventListener("pagehide", persistAllState);
