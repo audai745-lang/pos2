@@ -831,24 +831,46 @@
 
   <script>
     (function () {
-      const STORAGE_KEYS = {
-        store: "talabak_v15_store",
-        products: "talabak_v15_products",
-        cart: "talabak_v15_cart",
-        orders: "talabak_v15_orders",
-        customers: "talabak_v15_customers",
-        currency: "talabak_v15_currency",
-        trash: "talabak_v15_trash",
-        activeTab: "talabak_v15_active_tab",
-        categories: "talabak_v15_categories",
-        catTrash: "talabak_v15_cat_trash",
-        formDrafts: "talabak_v15_form_drafts",
-        productImgDraft: "talabak_v15_product_img_draft",
-        niche: "talabak_v15_niche",
-        customNiche: "talabak_v15_custom_niche",
-        cloudConfig: "talabak_v15_cloud_config",
-        pendingCloudSync: "talabak_v15_pending_cloud_sync"
-      };
+      function getStoreContext() {
+  const params = new URLSearchParams(window.location.search);
+  const rawStore = (params.get("store") || "").trim().toLowerCase();
+  const validStore = /^[a-z0-9-]+$/.test(rawStore) ? rawStore : "default";
+  const isAdmin = params.get("mode") === "admin";
+  const configUrl = validStore === "default"
+    ? "./store-config.json"
+    : `./stores/${validStore}.json`;
+
+      return {
+      storeId: validStore,
+      isAdmin,
+      configUrl,
+      shareUrl: `${window.location.origin}${window.location.pathname}?store=${encodeURIComponent(validStore)}`
+    };
+  }
+
+  const STORE_CTX = getStoreContext();
+  const STORE_PREFIX = STORE_CTX.storeId === "default"
+    ? "talabak_v15"
+    : `talabak_v15_${STORE_CTX.storeId}`;
+
+    const STORAGE_KEYS = {
+  store: `${STORE_PREFIX}_store`,
+  products: `${STORE_PREFIX}_products`,
+  cart: `${STORE_PREFIX}_cart`,
+  orders: `${STORE_PREFIX}_orders`,
+  customers: `${STORE_PREFIX}_customers`,
+  currency: `${STORE_PREFIX}_currency`,
+  trash: `${STORE_PREFIX}_trash`,
+  activeTab: `${STORE_PREFIX}_active_tab`,
+  categories: `${STORE_PREFIX}_categories`,
+  catTrash: `${STORE_PREFIX}_cat_trash`,
+  formDrafts: `${STORE_PREFIX}_form_drafts`,
+  productImgDraft: `${STORE_PREFIX}_product_img_draft`,
+  niche: `${STORE_PREFIX}_niche`,
+  customNiche: `${STORE_PREFIX}_custom_niche`,
+  cloudConfig: `${STORE_PREFIX}_cloud_config`,
+  pendingCloudSync: `${STORE_PREFIX}_pending_cloud_sync`
+};
 
       const NICHE_TEMPLATES = {
         grocery: {
