@@ -1,4 +1,4 @@
-const CACHE_NAME = 'talabak-pos2-v1';
+const CACHE_NAME = 'talabak-pos2-v2';
 const STATIC_ASSETS = [
   '/pos2/',
   '/pos2/index.html',
@@ -26,13 +26,16 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.pathname.endsWith('/store-config.json')) {
+  const isStoreConfig =
+    url.pathname.endsWith('/store-config.json') ||
+    /\/stores\/[a-z0-9-]+\.json$/i.test(url.pathname);
+
+  if (isStoreConfig) {
     event.respondWith(
       fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
     );
     return;
   }
-
   event.respondWith(
     fetch(req)
       .then((res) => {
