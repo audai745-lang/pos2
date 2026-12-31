@@ -2402,5 +2402,12 @@
       document.addEventListener("visibilitychange", () => { if (document.hidden) persistAllState(); });
     })();
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: '/pos2/' }).catch(() => {});
+    });
+  }
+</script>
 </body>
 </html>
