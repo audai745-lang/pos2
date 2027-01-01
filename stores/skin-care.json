@@ -1,6 +1,6 @@
 {
   "version": "talabak-config-v1",
-  "exportedAt": "2027-01-01T20:33:25.074Z",
+  "exportedAt": "2027-01-01T20:48:08.910Z",
   "niche": "grocery",
   "customNiche": "",
   "currency": "JOD",
@@ -17,7 +17,7 @@
       {
         "id": "z-1",
         "name": "داخل السلط (افتراضي)",
-        "fee": 1.5
+        "fee": 2
       },
       {
         "id": "z-2",
