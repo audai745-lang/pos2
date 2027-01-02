@@ -28,6 +28,160 @@
     }
 
     * { box-sizing: border-box; }
+<script>
+(function () {
+  const OWNER_WHATSAPP = "9627XXXXXXXX"; // ضع رقمك بصيغة دولية بدون + أو أصفار بادئة
+  const TRIAL_PRODUCT_LIMIT = 5;
+
+  const CATEGORY_PRESETS = {
+    grocery: {
+      cats: "ألبان، معلبات، زيوت، مشروبات",
+      items: "حليب، أرز، سكر، عدس",
+      sizes: "250g، 500g، 1kg، 2L"
+    },
+    herbs: {
+      cats: "بهارات، أعشاب، زيوت طبيعية، تمور",
+      items: "زعتر، كمون، يانسون، زيت زيتون",
+      sizes: "100g، 250g، 500g، 1kg"
+    },
+    fashion: {
+      cats: "تيشيرت، بنطال، عبايات، أحذية",
+      items: "قطن يومي، أطقم، معاطف",
+      sizes: "S، M، L، XL، XXL"
+    },
+    electronics: {
+      cats: "شواحن، سماعات، كابلات، حافظات",
+      items: "شاحن سريع، باور بانك، سماعة بلوتوث",
+      sizes: "1m، 2m، 20W، 65W"
+    },
+    other: {
+      cats: "فئة عامة",
+      items: "صنف مقترح",
+      sizes: "قياسي"
+    }
+  };
+
+  const catSelect = document.getElementById("seller-category");
+  const sugCats = document.getElementById("sug-cats");
+  const sugItems = document.getElementById("sug-items");
+  const sugSizes = document.getElementById("sug-sizes");
+  const statusBox = document.getElementById("seller-status-box");
+
+  function renderPresets() {
+    const p = CATEGORY_PRESETS[catSelect.value] || CATEGORY_PRESETS.other;
+    sugCats.textContent = p.cats;
+    sugItems.textContent = p.items;
+    sugSizes.textContent = p.sizes;
+  }
+  if (catSelect) {
+    catSelect.addEventListener("change", renderPresets);
+    renderPresets();
+  }
+
+  function collectSellerPayload() {
+    return {
+      storeName: document.getElementById("seller-store-name").value.trim(),
+      phone: document.getElementById("seller-phone").value.trim(),
+      email: document.getElementById("seller-email").value.trim(),
+      category: catSelect.options[catSelect.selectedIndex].text,
+      customNotes: document.getElementById("seller-custom-notes").value.trim(),
+      trialProductLimit: TRIAL_PRODUCT_LIMIT,
+      reviewSla: "خلال يوم عمل",
+      status: "pending_review",
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  const saveDraftBtn = document.getElementById("seller-save-draft");
+  if (saveDraftBtn) {
+    saveDraftBtn.addEventListener("click", () => {
+      const data = collectSellerPayload();
+      if (!data.storeName || !data.phone) {
+        statusBox.textContent = "يرجى إدخال اسم المتجر ورقم الهاتف أولاً.";
+        return;
+      }
+      const drafts = JSON.parse(localStorage.getItem("seller_drafts_v1") || "[]");
+      drafts.push(data);
+      localStorage.setItem("seller_drafts_v1", JSON.stringify(drafts));
+      statusBox.textContent = `تم حفظ المسودة محلياً (الحد المبدئي: ${TRIAL_PRODUCT_LIMIT} منتجات، الرد خلال يوم عمل).`;
+    });
+  }
+
+  const form = document.getElementById("seller-register-form");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = collectSellerPayload();
+      const text = [
+        "طلب تسجيل بائع جديد",
+        `اسم المتجر: ${data.storeName}`,
+        `المجال: ${data.category}`,
+        `رقم الهاتف: ${data.phone}`,
+        data.email ? `البريد: ${data.email}` : null,
+        data.customNotes ? `فئات/أصناف/مقاسات: ${data.customNotes}` : null,
+        `الحد التجريبي: ${TRIAL_PRODUCT_LIMIT} منتجات`,
+        "ملاحظة: سيتم إبلاغي بالموافقة أو الرفض خلال يوم عمل."
+      ].filter(Boolean).join("\n");
+
+      const url = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+      statusBox.textContent = "تم تجهيز الطلب. سيتم فتح واتساب لإرساله، والرد خلال يوم عمل.";
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  const delBtn = document.getElementById("request-delete-btn");
+  if (delBtn) {
+    delBtn.addEventListener("click", () => {
+      const ref = document.getElementById("delete-store-ref").value.trim();
+      const delBox = document.getElementById("delete-status-box");
+      if (!ref) {
+        delBox.textContent = "أدخل اسم المتجر أو رقم الهاتف لتسجيل طلب الحذف.";
+        return;
+      }
+      const reqs = JSON.parse(localStorage.getItem("delete_requests_v1") || "[]");
+      reqs.push({ ref, requestedAt: new Date().toISOString() });
+      localStorage.setItem("delete_requests_v1", JSON.stringify(reqs));
+      const msg = encodeURIComponent(`طلب حذف حساب وبيانات متجر: ${ref}`);
+      delBox.textContent = "تم تسجيل طلب الحذف محلياً؛ يمكنك أيضاً تأكيده عبر واتساب.";
+      window.open(`https://wa.me/${OWNER_WHATSAPP}?text=${msg}`, "_blank", "noopener,noreferrer");
+    });
+  }
+
+  // إخفاء أزرار الحفظ السحابي (Cloudflare/GitHub) وJSON من الشاشة الرئيسية
+  const params = new URLSearchParams(location.search);
+  if (params.get("admin") === "1") {
+    localStorage.setItem("pos2_admin_mode", "1");
+  }
+  const isAdmin = localStorage.getItem("pos2_admin_mode") === "1";
+
+  if (!isAdmin) {
+    const selectors = [
+      "[data-cloud-sync]",
+      "[data-json-tools]",
+      "#cloud-sync-btn",
+      "#export-json-btn",
+      "#import-json-btn"
+    ];
+    document.querySelectorAll(selectors.join(",")).forEach((el) => {
+      el.style.display = "none";
+    });
+
+    // احتياط نصي إذا كانت الأزرار الحالية في ملفك لا تحمل data-* أو id
+    document.querySelectorAll("button, a").forEach((el) => {
+      const t = (el.textContent || "").trim();
+      if (
+        t.includes("الحفظ السحابي") ||
+        t.includes("Cloudflare") ||
+        t.includes("تصدير واستيراد") ||
+        t.includes("JSON") ||
+        t.includes("التحميل التلقائي")
+      ) {
+        el.style.display = "none";
+      }
+    });
+  }
+})();
+</script>
 
     html, body {
       margin: 0;
