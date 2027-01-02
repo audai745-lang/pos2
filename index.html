@@ -175,6 +175,81 @@
 
     .view { display: none; padding: 12px 0 84px; }
     .view.active { display: block; }
+<!-- قسم تسجيل البائع وطلب حذف الحساب -->
+<section id="merchant-onboarding" dir="rtl" style="max-width:720px;margin:24px auto;padding:20px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;font-family:inherit;">
+  <h2 style="margin:0 0 8px;">اشترك كبائع / أضف متجرك</h2>
+  <p style="margin:0 0 14px;color:#4b5563;font-size:14px;">
+    إشعار مبدئي: يُسمح بإدخال <strong>5 منتجات</strong> كحد تجريبي أولي، ويتم إبلاغك بالموافقة أو الرفض <strong>خلال يوم عمل</strong>.
+  </p>
+
+  <form id="seller-register-form" style="display:grid;gap:12px;">
+    <label>
+      اسم المتجر المقترح *
+      <input type="text" id="seller-store-name" required placeholder="مثال: متجر السلط للأغذية" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:4px;">
+    </label>
+
+    <label>
+      رقم هاتف التاجر *
+      <input type="tel" id="seller-phone" required placeholder="07XXXXXXXX" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:4px;">
+    </label>
+
+    <label>
+      البريد الإلكتروني (لإشعارات المراجعة)
+      <input type="email" id="seller-email" placeholder="name@example.com" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:4px;">
+    </label>
+
+    <label>
+      مجال العمل / التجارة *
+      <select id="seller-category" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:4px;">
+        <option value="grocery">بقالة ومواد غذائية</option>
+        <option value="herbs">عطارة وأعشاب</option>
+        <option value="fashion">ملابس وأزياء</option>
+        <option value="electronics">إلكترونيات وإكسسوارات</option>
+        <option value="other">مجال آخر</option>
+      </select>
+    </label>
+
+    <div id="seller-suggestions" style="padding:12px;border-radius:10px;background:#f9fafb;border:1px dashed #cbd5e1;font-size:13px;">
+      <div><strong>الفئات المقترحة:</strong> <span id="sug-cats"></span></div>
+      <div style="margin-top:6px;"><strong>أصناف مقترحة:</strong> <span id="sug-items"></span></div>
+      <div style="margin-top:6px;"><strong>مقاسات/عبوات مقترحة:</strong> <span id="sug-sizes"></span></div>
+    </div>
+
+    <label>
+      تعديلاتك على الفئات أو الأصناف أو المقاسات
+      <textarea id="seller-custom-notes" rows="2" placeholder="أضف أو عدّل ما يناسب متجرك..." style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin-top:4px;"></textarea>
+    </label>
+
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;">
+      <input type="checkbox" id="seller-privacy-agree" required style="margin-top:3px;">
+      <span>أوافق على معالجة بيانات التسجيل وفق سياسة الخصوصية، وأعلم أن القرار النهائي خلال يوم عمل.</span>
+    </label>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button type="submit" style="padding:10px 16px;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;">
+        إرسال الطلب عبر واتساب
+      </button>
+      <button type="button" id="seller-save-draft" style="padding:10px 16px;border:1px solid #d1d5db;border-radius:8px;background:#fff;cursor:pointer;">
+        حفظ مسودة محلية (حد 5 منتجات)
+      </button>
+    </div>
+  </form>
+
+  <div id="seller-status-box" style="margin-top:12px;font-size:13px;color:#065f46;"></div>
+
+  <hr style="margin:20px 0;border:0;border-top:1px solid #e5e7eb;">
+
+  <details>
+    <summary style="cursor:pointer;font-weight:600;color:#991b1b;">طلب حذف الحساب والبيانات</summary>
+    <div style="margin-top:10px;display:grid;gap:10px;">
+      <input type="text" id="delete-store-ref" placeholder="اسم المتجر أو رقم الهاتف المسجل" style="padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+      <button type="button" id="request-delete-btn" style="padding:10px 14px;border:0;border-radius:8px;background:#dc2626;color:#fff;cursor:pointer;width:fit-content;">
+        إرسال طلب حذف الحساب
+      </button>
+      <div id="delete-status-box" style="font-size:13px;color:#7f1d1d;"></div>
+    </div>
+  </details>
+</section>
 
     .panel {
       background: var(--surface);
