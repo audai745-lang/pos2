@@ -9,7 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1f5c3e" />
-  <style>
+<style>
+html:not([data-admin="1"]) [data-admin-only="1"] {
+  display: none !important;
+}
+</style>
     :root {
       --bg: #f6f8f7;
       --surface: #ffffff;
