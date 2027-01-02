@@ -352,6 +352,23 @@
       padding: 9px;
       margin-bottom: 10px;
     }
+          @media (max-width: 768px) {
+        .products-grid,
+        .store-grid,
+        .catalog-grid,
+        [data-products-grid] {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 10px !important;
+        }
+
+        .products-grid > *,
+        .store-grid > *,
+        .catalog-grid > *,
+        [data-products-grid] > * {
+          min-width: 0;
+        }
+      }
   </style>
 </head>
 <body>
